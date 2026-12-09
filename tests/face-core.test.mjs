@@ -11,10 +11,14 @@ test('AR landmark projection follows cover crop and mirror',()=>{const normal=co
 
 // Mesh topology must preserve the feature holes when fitted and mirrored.
 import {canonicalPoints,triangles} from '../dist/face-topology.mjs';
-import {eyeLoops,mouthLoop,faceLoop} from '../dist/mask-mesh.mjs';
+import {eyeLoops,mouthLoop,faceLoop,drawFittedMask} from '../dist/mask-mesh.mjs';
 test('fitted mask topology uses valid face points and non-degenerate triangles',()=>{
  assert.equal(canonicalPoints.length,468);assert.equal(triangles.length,898);
  for(const p of canonicalPoints)for(const n of p)assert.ok(n>=0&&n<=1);
  for(const t of triangles){assert.equal(new Set(t).size,3);for(const index of t)assert.ok(index>=0&&index<468);}
  for(const feature of [...eyeLoops,mouthLoop,faceLoop]){assert.equal(new Set(feature).size,feature.length);for(const index of feature)assert.ok(index<468);}
+});
+test('demo and thumbnail anchors never enter the live mesh renderer',()=>{
+ const anchors={10:{x:.5,y:.32},152:{x:.5,y:.74},234:{x:.32,y:.51},454:{x:.68,y:.51}};
+ for(const invalid of [null,anchors,[],new Array(468),[{x:NaN,y:.5}]])assert.equal(drawFittedMask(null,144,132,'spiderman',invalid,()=>{throw Error('Thumbnail must not be projected as a live mesh');}),false);
 });

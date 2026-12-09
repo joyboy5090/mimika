@@ -83,7 +83,9 @@ class FaceMeshRenderer{
 }
 let renderer,failed=false;
 export function drawFittedMask(g,w,h,id,landmarks,point){
-  if(!landmarks||landmarks.length<468)return false;
+  // Thumbnail/demo anchors are a small keyed object, not a tracked face mesh.
+  if(!landmarks||!Number.isInteger(landmarks.length)||landmarks.length<468)return false;
+  for(let i=0;i<468;i++){const p=landmarks[i];if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))return false;}
   if(!failed){try{renderer??=new FaceMeshRenderer();const image=renderer.draw(id,landmarks,point,w,h);if(image){g.drawImage(image,0,0);drawAccessories(g,id,landmarks,point);return true;}}catch{failed=true;}}
   // Geometry-based fallback still follows the actual face contour and eye positions.
   const face=faceLoop.map(index=>point(landmarks[index]));

@@ -1,5 +1,5 @@
 import {neutral,extractExpression,smooth,demoExpression,EmotionLatch} from './face-core.mjs';
-import {collections,drawScene,drawThumbnail} from './characters.mjs?v=face-fit-1';
+import {collections,drawScene,drawThumbnail} from './characters.mjs?v=face-fit-2';
 const $=id=>document.getElementById(id), canvas=$('scene'), g=canvas.getContext('2d'), video=$('video');
 const selected={avatar:'fox',filter:'cat',emotion:'joy'};
 let mode='avatar',background='violet',status='demo',stream=null,detector=null,modelPromise=null,request=0,lastFrame=-1,lastDetect=0,lastTime=performance.now(),lastSeen=0,lastUi=0,trackedFrames=0,fpsStart=0,framesPerSecond=0,landmarks=null,expression=neutral(),target=neutral(),toastTimer;
@@ -15,8 +15,9 @@ function updateCharacters(){
   for(const character of collections[mode]){
     const b=document.createElement('button');b.className='character'+(character.suit?' superhero':'');b.dataset.character=character.id;b.setAttribute('aria-label',character.name);
     const thumb=document.createElement('canvas');thumb.width=144;thumb.height=132;thumb.setAttribute('aria-hidden','true');
-    const label=document.createElement('span');label.textContent=character.name;b.append(thumb,label);drawThumbnail(thumb,character.id,mode);
+    const label=document.createElement('span');label.textContent=character.name;b.append(thumb,label);
     b.onclick=()=>{selected[mode]=character.id;if(mode==='emotion')$('autoEmotion').checked=false;updateCharacterState();};$('characters').append(b);
+    try{drawThumbnail(thumb,character.id,mode);}catch{console.warn('Thumbnail preview unavailable:',character.id);}
   }
   $('pickerTitle').textContent=mode==='filter'?'Filtringizni tanlang':mode==='emotion'?'Emotsiya qahramonlari':'Qahramoningizni tanlang';
   $('characterCount').textContent=collections[mode].length+' OBRAZ';$('autoRow').hidden=mode!=='emotion';$('backgroundSetting').hidden=mode==='filter';
