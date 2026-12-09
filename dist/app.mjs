@@ -1,3 +1,4 @@
+import {t,getLanguage,setLanguage,bindStaticTranslations} from './i18n.mjs';
 import {neutral,extractExpression,smooth,demoExpression,EmotionLatch} from './face-core.mjs';
 import {collections,drawScene,drawThumbnail} from './characters.mjs?v=comic-2';
 import {onComicReady,comicRegions} from './comic-art.mjs';
@@ -5,51 +6,51 @@ const $=id=>document.getElementById(id), canvas=$('scene'), g=canvas.getContext(
 const selected={avatar:'fox',filter:'cat',emotion:'joy'};
 let mode='avatar',background='violet',status='demo',stream=null,detector=null,modelPromise=null,request=0,lastFrame=-1,lastDetect=0,lastTime=performance.now(),lastSeen=0,lastUi=0,trackedFrames=0,fpsStart=0,framesPerSecond=0,landmarks=null,expression=neutral(),target=neutral(),toastTimer;
 let latch=new EmotionLatch(),cameraState='demo';
-let displayedCharacter='';
+let displayedCharacter='',errorKey='',toastKey='';
 const setText=(id,text)=>{const element=$(id);if(element.textContent!==text)element.textContent=text;};
-const expressionNames={joy:'☺ Tabassum',anger:'♨ Qosh chimirish',sadness:'☂ Mayin ifoda',surprise:'✦ Hayrat ifodasi',calm:'◉ Tabiiy ifoda'};
-function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),4000);}
-function setError(message=''){$('cameraError').hidden=!message;$('cameraError').textContent=message;}
+const expressionNames=()=>({joy:t('☺ Tabassum'),anger:t('♨ Qosh chimirish'),sadness:t('☂ Mayin ifoda'),surprise:t('✦ Hayrat ifodasi'),calm:t('◉ Tabiiy ifoda')});
+function toast(message){toastKey=message;$('toast').textContent=t(message);$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),4000);}
+function setError(message=''){errorKey=message;$('cameraError').hidden=!message;$('cameraError').textContent=t(message);}
 function activeCharacter(){return mode==='emotion'&&$('autoEmotion').checked&&status==='live'?latch.current:selected[mode];}
 function updateCharacters(){
   $('characters').replaceChildren();
   for(const character of collections[mode]){
-    const b=document.createElement('button');b.className='character'+(character.suit?' superhero':'')+(comicRegions[character.id]?' comic':'');b.dataset.character=character.id;b.setAttribute('aria-label',character.name);
+    const b=document.createElement('button');b.className='character'+(character.suit?' superhero':'')+(comicRegions[character.id]?' comic':'');b.dataset.character=character.id;b.setAttribute('aria-label',t(character.name));
     const thumb=document.createElement('canvas');thumb.width=144;thumb.height=132;thumb.setAttribute('aria-hidden','true');
-    const label=document.createElement('span');label.textContent=character.name;b.append(thumb,label);
+    const label=document.createElement('span');label.textContent=t(character.name);b.append(thumb,label);
     b.onclick=()=>{selected[mode]=character.id;if(mode==='emotion')$('autoEmotion').checked=false;updateCharacterState();};$('characters').append(b);
     try{drawThumbnail(thumb,character.id,mode);}catch{console.warn('Thumbnail preview unavailable:',character.id);}
   }
-  $('pickerTitle').textContent=mode==='filter'?'Filtringizni tanlang':mode==='emotion'?'Emotsiya qahramonlari':'Qahramoningizni tanlang';
-  $('characterCount').textContent=collections[mode].length+' OBRAZ';$('autoRow').hidden=mode!=='emotion';$('backgroundSetting').hidden=mode==='filter';
-  $('modeNote').textContent={avatar:'Har bir tabassum — yangi harakat.',filter:'Sizning yuzingiz. Yangi bir obraz.',emotion:'Mimika o‘zgaradi. Qahramon ham.'}[mode];
+  $('pickerTitle').textContent=mode==='filter'?t('Filtringizni tanlang'):mode==='emotion'?t('Emotsiya qahramonlari'):t('Qahramoningizni tanlang');
+  $('characterCount').textContent=collections[mode].length+' '+t('OBRAZ');$('autoRow').hidden=mode!=='emotion';$('backgroundSetting').hidden=mode==='filter';
+  $('modeNote').textContent={avatar:t('Har bir tabassum — yangi harakat.'),filter:t('Sizning yuzingiz. Yangi bir obraz.'),emotion:t('Mimika o‘zgaradi. Qahramon ham.')}[mode];
   updateCharacterState();
 }
 function updateCharacterState(){const id=activeCharacter(),character=collections[mode].find(c=>c.id===id)||collections[mode][0];
   displayedCharacter=id;
   document.querySelectorAll('[data-character]').forEach(b=>{b.classList.toggle('selected',b.dataset.character===id);b.setAttribute('aria-pressed',String(b.dataset.character===id));});
-  $('characterDescription').textContent=character.description;$('characterTitle').textContent=mode==='filter'?character.name:`Salom, ${character.name}!`;
-  $('stageKicker').textContent={avatar:'SIZNING VIRTUAL QAHRAMONINGIZ',filter:'YUZINGIZGA MOS JONLI FILTR',emotion:'MIMIKANGIZDAN ILHOMLANGAN OBRAZ'}[mode];
+  $('characterDescription').textContent=characterDescription(character);$('characterTitle').textContent=mode==='filter'?t(character.name):t('Salom, {name}!',{name:t(character.name)});
+  $('stageKicker').textContent={avatar:t('SIZNING VIRTUAL QAHRAMONINGIZ'),filter:t('YUZINGIZGA MOS JONLI FILTR'),emotion:t('MIMIKANGIZDAN ILHOMLANGAN OBRAZ')}[mode];
 }
 function setMode(next){mode=next;document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('active',b.dataset.mode===mode);b.setAttribute('aria-pressed',String(b.dataset.mode===mode));});updateCharacters();updateUi();}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 document.querySelectorAll('[data-background]').forEach(b=>b.onclick=()=>{background=b.dataset.background;document.querySelectorAll('[data-background]').forEach(button=>{button.classList.toggle('active',button===b);button.setAttribute('aria-pressed',String(button===b));});});
-$('sensitivity').oninput=()=>{$('sensitivityValue').textContent=(Number($('sensitivity').value)/100).toFixed(1)+'×';};
+$('sensitivity').oninput=()=>{$('sensitivityValue').textContent=new Intl.NumberFormat(getLanguage(),{minimumFractionDigits:1,maximumFractionDigits:1}).format(Number($('sensitivity').value)/100)+'×';};
 $('autoEmotion').onchange=updateCharacterState;
 $('mirror').onchange=()=>{video.style.transform=$('mirror').checked?'scaleX(-1)':'none';};
 function updateUi(){
   const live=status==='live',lost=status==='searching',loading=status==='loading';
-  setText('statusLabel',loading?'Yuz kuzatuvi yuklanmoqda…':live?'Yuz kuzatilmoqda':lost?'Kamera yoqilgan · yuz qidirilmoqda':'Demo ko‘rinish');
+  setText('statusLabel',loading?t('Yuz kuzatuvi yuklanmoqda…'):live?t('Yuz kuzatilmoqda'):lost?t('Kamera yoqilgan · yuz qidirilmoqda'):t('Demo ko‘rinish'));
   $('statusDot').className='status-dot'+(live?' live':lost||loading?' waiting':'');
-  setText('fps',live||lost?`${framesPerSecond} FPS · JONLI`:loading?'TAYYORLANMOQDA':'KAMERA O‘CHIQ');
-  setText('sceneTag',live?'JONLI · YUZ KUZATUVI':lost?'YUZINGIZNI KAMERAGA TUTING':loading?'MODEL YUKLANMOQDA':'DEMO · MIMIKA NAMUNASI');
+  setText('fps',live||lost?`${framesPerSecond} FPS · ${t('JONLI')}`:loading?t('TAYYORLANMOQDA'):t('KAMERA O‘CHIQ'));
+  setText('sceneTag',live?t('JONLI · YUZ KUZATUVI'):lost?t('YUZINGIZNI KAMERAGA TUTING'):loading?t('MODEL YUKLANMOQDA'):t('DEMO · MIMIKA NAMUNASI'));
   $('cameraInset').hidden=!stream||mode==='filter';
-  setText('trackingText',live?'Ko‘z, og‘iz va bosh harakati kuzatilmoqda':lost?'Yorug‘ joyda yuzingizni kameraga to‘g‘ri tuting':loading?'Model tayyorlanmoqda':'Haqiqiy yuz kuzatuvi uchun kamerani yoqing');
-  setText('meterHint',live?'Jonli yuz harakati':lost?'Yuz topilmadi · ko‘rsatkichlar kutmoqda':loading?'Yuz kuzatuvi tayyorlanmoqda':'Demo qiymatlar · kamerani yoqib o‘zingiz sinang');
-  setText('expressionLabel',live?(expressionNames[latch.current]||expressionNames.calm):lost?'◌ Yuz topilmadi':loading?'◌ Tayyorlanmoqda':'☺ Demo animatsiya');
-  $('cameraButton').classList.toggle('running',!!stream||loading);setText('cameraButton',loading?'Yuklashni bekor qilish':stream?'◉ Kamerani o‘chirish':'◉ Kamerani yoqish');
+  setText('trackingText',live?t('Ko‘z, og‘iz va bosh harakati kuzatilmoqda'):lost?t('Yorug‘ joyda yuzingizni kameraga to‘g‘ri tuting'):loading?t('Model tayyorlanmoqda'):t('Haqiqiy yuz kuzatuvi uchun kamerani yoqing'));
+  setText('meterHint',live?t('Jonli yuz harakati'):lost?t('Yuz topilmadi · ko‘rsatkichlar kutmoqda'):loading?t('Yuz kuzatuvi tayyorlanmoqda'):t('Demo qiymatlar · kamerani yoqib o‘zingiz sinang'));
+  setText('expressionLabel',live?(expressionNames()[latch.current]||expressionNames().calm):lost?t('◌ Yuz topilmadi'):loading?t('◌ Tayyorlanmoqda'):t('☺ Demo animatsiya'));
+  $('cameraButton').classList.toggle('running',!!stream||loading);setText('cameraButton',loading?t('Yuklashni bekor qilish'):stream?t('◉ Kamerani o‘chirish'):t('◉ Kamerani yoqish'));
   $('stageOverlay').hidden=!loading;$('snapshotButton').disabled=loading;
-  setText('snapshotButton',status==='demo'?'▣ Demo suratni saqlash':'▣ Surat saqlash');
+  setText('snapshotButton',status==='demo'?t('▣ Demo suratni saqlash'):t('▣ Surat saqlash'));
 }
 async function initializeDetector(){
   if(detector)return detector;if(modelPromise)return modelPromise;
@@ -72,7 +73,7 @@ async function startCamera(){
     const acquired=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:720}},audio:false});
     if(token!==request){acquired.getTracks().forEach(track=>track.stop());return;}
     stream=acquired;video.srcObject=stream;await video.play();if(token!==request)return;
-    $('overlayTitle').textContent='Mimikangiz bilan tanishamiz…';$('overlayText').textContent='Yuz kuzatuv modeli qurilmangizga yuklanmoqda. Kamera tasviri yuborilmaydi.';
+    $('overlayTitle').textContent=t('Mimikangiz bilan tanishamiz…');$('overlayText').textContent=t('Yuz kuzatuv modeli qurilmangizga yuklanmoqda. Kamera tasviri yuborilmaydi.');
     await initializeDetector();if(token!==request)return;
     status='searching';cameraState='live';lastFrame=-1;lastSeen=0;lastDetect=0;trackedFrames=0;fpsStart=performance.now();
     for(const track of stream.getVideoTracks())track.onended=()=>{if(stream)stopCamera();};
@@ -100,7 +101,7 @@ function loop(time){
 }
 $('snapshotButton').onclick=()=>{
   const snapshot=document.createElement('canvas');snapshot.width=canvas.width;snapshot.height=canvas.height;const c=snapshot.getContext('2d');c.drawImage(canvas,0,0);
-  c.fillStyle='#15101b99';c.beginPath();c.roundRect(28,canvas.height-66,310,38,10);c.fill();c.fillStyle='#e8d8f2';c.font='16px sans-serif';c.fillText(`mimika / ${status==='demo'?'DEMO':status==='live'?'JONLI':'YUZ TOPILMADI'} / ${collections[mode].find(item=>item.id===activeCharacter())?.name||mode}`,43,canvas.height-41);
+  c.fillStyle='#15101b99';c.beginPath();c.roundRect(28,canvas.height-66,Math.min(canvas.width-56,700),38,10);c.fill();c.fillStyle='#e8d8f2';c.font='16px sans-serif';c.fillText(`mimika / ${status==='demo'?'DEMO':status==='live'?t('JONLI'):t('YUZ TOPILMADI')} / ${t(collections[mode].find(item=>item.id===activeCharacter())?.name||mode)}`,43,canvas.height-41);
   snapshot.toBlob(blob=>{if(!blob){toast('Surat saqlanmadi. Qayta urinib ko‘ring.');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`mimika-${mode}-${activeCharacter()}-${Date.now()}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('Surat PNG formatida saqlandi.');},'image/png');
 };
 $('fullscreenButton').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($('stage').requestFullscreen)await $('stage').requestFullscreen();else toast('Bu brauzer to‘liq ekran rejimini qo‘llamaydi.');}catch{toast('To‘liq ekran rejimini ochib bo‘lmadi.');}};
@@ -109,4 +110,21 @@ $('helpDialog').addEventListener('click',event=>{if(event.target===$('helpDialog
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(stream||status==='loading'))stopCamera({silent:true});});
 window.addEventListener('pagehide',()=>{stopCamera({silent:true});detector?.close();detector=null;});
 onComicReady(()=>{document.querySelectorAll('[data-character]').forEach(button=>{drawThumbnail(button.querySelector('canvas'),button.dataset.character,mode);});});
-updateCharacters();updateUi();requestAnimationFrame(loop);
+
+function characterDescription(character){
+ if(mode==='filter'&&character.suit)return t('{name} niqobi yuzingizga mos joylashib, bosh va ko‘z harakatiga ergashadi.',{name:t(character.name)});
+ return t(character.description);
+}
+const translateStatic=bindStaticTranslations();
+function applyLanguage(){
+ translateStatic();document.documentElement.lang=getLanguage();
+ document.title=t('Mimika — yuzingiz sahnada');
+ document.querySelector('meta[name="description"]').content=t('Mimika — kamerangizdan jonli avatar, AR yuz filtrlari va emotsiya qahramonlari. Barchasi brauzeringizda.');
+ $('languageSelect').value=getLanguage();
+ $('cameraError').textContent=t(errorKey);$('toast').textContent=t(toastKey);
+ $('overlayTitle').textContent=t('Mimikangiz bilan tanishamiz…');$('overlayText').textContent=t('Yuz kuzatuv modeli qurilmangizga yuklanmoqda. Kamera tasviri yuborilmaydi.');
+ $('sensitivity').oninput();updateCharacters();updateUi();
+}
+$('languageSelect').onchange=event=>{setLanguage(event.target.value);applyLanguage();};
+applyLanguage();
+requestAnimationFrame(loop);
