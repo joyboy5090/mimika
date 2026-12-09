@@ -1,1 +1,1 @@
-{"name":"piksel-studio","version":"1.0.0","private":true,"scripts":{"start":"node server.cjs","check":"node --check dist/app.js"}}
+{"name":"piksel-studio","version":"1.1.0","private":true,"scripts":{"start":"node server.cjs","check":"node --check dist/app.js && node --check dist/pixel-engine.js","test":"node --test tests/pixel-engine.test.cjs"}}

@@ -4,14 +4,7 @@ const result = $('resultCanvas'), original = $('originalCanvas');
 const ctx = result.getContext('2d'), sourceCtx = original.getContext('2d');
 const small = document.createElement('canvas'), smallCtx = small.getContext('2d', {willReadFrequently:true});
 let stream = null, cameraRequest = 0, currentView = 'pixel', fileName = 'piksel-art', toastTimer, renderFrame;
-const palettes = {
-  original: ['#253b36','#48685a','#738c72','#a4b69a','#dbd7a5','#eabf82','#ce9468','#987760'],
-  retro: ['#1a1c2c','#5d275d','#b13e53','#ef7d57','#ffcd75','#a7f070','#38b764','#257179','#29366f','#3b5dc9','#41a6f6','#73eff7','#f4f4f4','#94b0c2','#566c86','#333c57'],
-  gameboy:['#0f380f','#306230','#8bac0f','#9bbc0f'],
-  mono:['#20252a','#67717a','#b1babf','#f3f5ee'],
-  sunset:['#2d2341','#64385a','#a4506d','#db7b78','#efad8d','#f5d7ae']
-};
-const rgbPalettes = Object.fromEntries(Object.entries(palettes).map(([key, colors]) => [key, colors.map(hex => [1,3,5].map(i => parseInt(hex.slice(i,i+2),16)))]));
+const palettes = PikselEngine.palettes;
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),4000)}
 function rangeStyle(input){const percent=(input.value-input.min)/(input.max-input.min)*100;input.style.background=`linear-gradient(to right,#9bb563 ${percent}%,#e8ebdf ${percent}%)`}
 function render(){
@@ -19,21 +12,14 @@ function render(){
   small.width=Math.max(1,Math.round(original.width/block));small.height=Math.max(1,Math.round(original.height/block));
   smallCtx.imageSmoothingEnabled=true;smallCtx.imageSmoothingQuality='high';smallCtx.drawImage(original,0,0,small.width,small.height);
   const pixels=smallCtx.getImageData(0,0,small.width,small.height), data=pixels.data;
-  const palette=$('palette').value, colors=rgbPalettes[palette];
-  for(let i=0;i<data.length;i+=4){
-    let r=Math.max(0,Math.min(255,(data[i]-128)*contrast+128)),g=Math.max(0,Math.min(255,(data[i+1]-128)*contrast+128)),b=Math.max(0,Math.min(255,(data[i+2]-128)*contrast+128));
-    if(palette!=='original'){
-      let best=Infinity, chosen=colors[0];
-      for(const c of colors){const distance=(r-c[0])**2*.3+(g-c[1])**2*.59+(b-c[2])**2*.11;if(distance<best){best=distance;chosen=c}}
-      [r,g,b]=chosen;
-    }
-    data[i]=r;data[i+1]=g;data[i+2]=b;
-  }
+  const palette=$('palette').value;
+  data.set(PikselEngine.process(data,small.width,small.height,{palette,contrast,outline:Number($('outline').value)/100,dither:Number($('dither').value)/100}));
   smallCtx.putImageData(pixels,0,0);ctx.clearRect(0,0,result.width,result.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(small,0,0,result.width,result.height);
   $('pixelValue').textContent=block+' px';$('contrastValue').textContent=Math.round(contrast*100)+'%';
+  $('outlineValue').textContent=$('outline').value+'%';$('ditherValue').textContent=$('dither').value+'%';
   $('imageInfo').replaceChildren(document.createTextNode(`${original.width} × ${original.height} px`),Object.assign(document.createElement('b'),{textContent:'·'}),document.createTextNode(`${block} px piksel`));
   $('exportSize').textContent=`${original.width} × ${original.height} px`;
-  rangeStyle($('pixelSize'));rangeStyle($('contrast'));
+  for(const id of ['pixelSize','contrast','outline','dither'])rangeStyle($(id));
 }
 function scheduleRender(){cancelAnimationFrame(renderFrame);renderFrame=requestAnimationFrame(render)}
 function swatches(){const container=$('swatches');container.replaceChildren();for(const color of palettes[$('palette').value]){const s=document.createElement('span');s.style.background=color;container.append(s)}}
@@ -70,12 +56,12 @@ $('startCamera').onclick=async()=>{
 };
 $('captureBtn').onclick=()=>{const video=$('video');if(!video.videoWidth){toast('Kamera tayyor bo‘lishini kuting.');return}uploadVersion++;applySource(video,video.videoWidth,video.videoHeight,'kamera-surati');selectSource('upload');toast('Surat olindi!')};
 window.addEventListener('pagehide',stopCamera);document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)stopCamera()});
-for(const id of ['pixelSize','contrast'])$(id).addEventListener('input',scheduleRender);
+for(const id of ['pixelSize','contrast','outline','dither'])$(id).addEventListener('input',scheduleRender);
 $('palette').onchange=()=>{swatches();scheduleRender()};
 document.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>setView(button.dataset.view));
 $('compareRange').oninput=()=>{original.style.clipPath=`inset(0 ${100-$('compareRange').value}% 0 0)`;$('compareDivider').style.left=$('compareRange').value+'%'};
 $('downloadBtn').onclick=()=>{render();result.toBlob(blob=>{if(!blob){toast('Saqlab bo‘lmadi. Qayta urinib ko‘ring.');return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fileName+'-pixel.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('Pixel art PNG formatida saqlandi.')} ,'image/png')};
-$('resetBtn').onclick=()=>{$('pixelSize').value=12;$('contrast').value=100;$('palette').value='original';swatches();render();toast('Sozlamalar tiklandi.')};
+$('resetBtn').onclick=()=>{$('pixelSize').value=8;$('contrast').value=115;$('palette').value='neon';$('outline').value=35;$('dither').value=18;swatches();render();toast('Neon pixel art sozlamalari tiklandi.')};
 $('helpBtn').onclick=()=>$('helpDialog').showModal();$('closeHelp').onclick=()=>$('helpDialog').close();$('helpDialog').onclick=e=>{if(e.target===$('helpDialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}};
 // An original, locally drawn landscape keeps the studio useful before the first upload.
 function makeDemo(){
