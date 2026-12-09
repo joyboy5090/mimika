@@ -1,9 +1,12 @@
 import {clamp,coverGeometry} from './face-core.mjs';
+import {heroes,heroById,drawHeroMask,drawHeroBadge} from './superheroes.mjs';
 export const collections={
   avatar:[{id:'fox',name:'Tulki',color:'#e7a273',description:'Qiziquvchan do‘st: tabassum, ko‘z qisish va bosh harakatingizni takrorlaydi.'},{id:'cat',name:'Mushuk',color:'#c8b2ee',description:'Mayin quloqlar, sho‘x tabassum. Mimikangiz bilan jonlanadi.'},{id:'robot',name:'Robot',color:'#a5d5d6',description:'Raqamli do‘stingiz ham kuladi, hayron qoladi va ko‘z qisadi.'},{id:'cloud',name:'Bulut',color:'#e9e0f7',description:'Yengil va yumshoq. Yuz ifodalaringizni takrorlaydigan kichik bulut.'}],
   filter:[{id:'cat',name:'Mushukcha',color:'#d8b1c9',description:'Yuzingizga mos quloqlar, burun va mo‘ylovlar. Boshingiz bilan birga harakatlanadi.'},{id:'glasses',name:'Yulduz ko‘zoynak',color:'#dec183',description:'Ko‘zlaringizga yopishadigan yulduzli ko‘zoynak. Tabassum bilan yaltiraydi.'},{id:'crown',name:'Gulchambar',color:'#b6ce92',description:'Peshonangiz ustida bahor. Bosh burilishiga mos gullar.'},{id:'alien',name:'Kosmik mehmon',color:'#a8d6b8',description:'Antenna, yaltiragan yonoqlar va kichik kosmik do‘st kayfiyati.'}],
   emotion:[{id:'joy',name:'Quvonch',color:'#efc369',description:'Quyoshdek yorqin qahramon. Mimikangiz uning yuzida aks etadi.'},{id:'anger',name:'G‘azab',color:'#df8b86',description:'Olovli va jo‘shqin obraz. Qosh va og‘iz harakatlarini sinab ko‘ring.'},{id:'sadness',name:'Qayg‘u',color:'#93bedf',description:'Moviy tomchi qahramon. Mimikangizni mayin ifodalaydi.'},{id:'surprise',name:'Hayrat',color:'#c5a1e5',description:'Har lahzada yangi kashfiyot. Ko‘zingiz va og‘zingizni ochib ko‘ring.'},{id:'calm',name:'Sokinlik',color:'#a9cdb9',description:'Xotirjam hamroh. Tabiiy yuz harakatiga mos yumshoq animatsiya.'}]
 };
+collections.avatar=[...heroes,...collections.avatar];
+collections.filter=[...heroes.map(hero=>({...hero,description:hero.name+' niqobi yuzingizga mos joylashib, bosh va ko‘z harakatiga ergashadi.'})),...collections.filter];
 export const backgrounds={violet:['#30213e','#231b2f','#a77cbd'],ocean:['#153c51','#122733','#76b8cb'],rose:['#583447','#312331','#d398ae'],forest:['#24493e','#172c2a','#89bfa2']};
 const shape=(g,points,fill)=>{g.fillStyle=fill;g.beginPath();points.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fill();};
 const ellipse=(g,x,y,rx,ry,fill)=>{g.fillStyle=fill;g.beginPath();g.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,Math.PI*2);g.fill();};
@@ -15,13 +18,15 @@ export function drawAvatar(g,w,h,id,e,time=0,mini=false){
   const scale=Math.min(w/600,h/600)*(mini?1.05:1.16),cx=w*.5,cy=h*(mini?.55:.56);
   const t=time/1000,bob=Math.sin(t*1.4)*3;
   const colors={fox:['#eeaf7a','#cc8157','#fff1d9'],cat:['#d8c2f4','#a68acb','#f8efff'],robot:['#b8dfe0','#73aaaf','#e8faf6'],cloud:['#f1e7fc','#ba9bd2','#fff7ff'],joy:['#f6d37d','#e6a955','#fff2bf'],anger:['#edaaa0','#c96e71','#ffdbb9'],sadness:['#a3cfe8','#6a9dc5','#d6edfa'],surprise:['#d5b4f4','#a37bcc','#f2dbff'],calm:['#bdddc9','#84b69e','#e3f6dc'],human:['#e4bc9e','#bf947e','#fae2cb']};
-  const c=colors[id]||colors.fox;
+  const hero=heroById[id],c=hero?colors.human:(colors[id]||colors.fox);
   g.save();g.translate(cx,cy);g.scale(scale,scale);
   const shadow=g.createRadialGradient(0,178,5,0,178,135);shadow.addColorStop(0,'#0d091b60');shadow.addColorStop(1,'#0d091b00');ellipse(g,0,178,143,20,shadow);
   // Floating shoulders and an original rounded character silhouette.
-  const body=g.createLinearGradient(0,90,0,180);body.addColorStop(0,c[0]);body.addColorStop(1,c[1]);
+  if(hero?.cape){g.save();g.rotate(e.roll*.15);shape(g,[[-74,66],[-130,177],[-76,193],[0,183],[76,193],[130,177],[74,66]],hero.cape);g.restore();}
+  const body=g.createLinearGradient(0,90,0,180);body.addColorStop(0,hero?.suit||c[0]);body.addColorStop(1,hero?hero.suit:c[1]);
   g.save();g.translate(e.yaw*12,6+bob);g.rotate(e.roll*.22);g.beginPath();g.moveTo(-100,177);g.bezierCurveTo(-106,88,-60,69,0,68);g.bezierCurveTo(60,69,106,88,100,177);g.quadraticCurveTo(0,207,-100,177);g.fillStyle=body;g.fill();
-  if(id==='robot'){rounded(g,-35,124,70,34,12,'#659da4');ellipse(g,-15,141,4,4,'#ddf4e9');ellipse(g,0,141,4,4,'#b0e9df');ellipse(g,15,141,4,4,'#c2e1aa');}
+  if(hero){g.save();g.beginPath();g.moveTo(-100,177);g.bezierCurveTo(-106,88,-60,69,0,68);g.bezierCurveTo(60,69,106,88,100,177);g.quadraticCurveTo(0,207,-100,177);g.clip();drawHeroBadge(g,id);g.restore();}
+  else if(id==='robot'){rounded(g,-35,124,70,34,12,'#659da4');ellipse(g,-15,141,4,4,'#ddf4e9');ellipse(g,0,141,4,4,'#b0e9df');ellipse(g,15,141,4,4,'#c2e1aa');}
   else{g.strokeStyle=c[2]+'66';g.lineWidth=3;g.beginPath();g.arc(0,109,22,0,Math.PI);g.stroke();}
   g.restore();g.translate(e.yaw*18,bob+e.pitch*15);g.rotate(clamp(e.roll,-.5,.5));
   const head=g.createLinearGradient(-80,-150,90,125);head.addColorStop(0,c[2]);head.addColorStop(.32,c[0]);head.addColorStop(1,c[1]);
@@ -44,9 +49,10 @@ export function drawAvatar(g,w,h,id,e,time=0,mini=false){
     if(id==='cat'){ellipse(g,0,50,76,50,c[2]);}
   }
   const faceX=e.yaw*27,faceY=e.pitch*13;g.save();g.translate(faceX,faceY);
+  if(hero)drawHeroMask(g,id,e);
   // Brows move independently of mouth; open eyes become slits when blinking.
   const eyeY=-29,eyeGap=47,eyeColor=id==='robot'?'#bbf2e1':'#3d2e3e';
-  for(const [sign,blink] of [[-1,e.blinkLeft],[1,e.blinkRight]]){
+  for(const [sign,blink] of (hero&&id!=='superman'?[]:[[-1,e.blinkLeft],[1,e.blinkRight]])){
     const x=sign*eyeGap,open=clamp(1-blink,.03,1),sadLift=id==='sadness'?5:0;
     g.save();g.translate(x,eyeY);g.rotate(sign*(e.smile*.1-e.browDown*.08));
     if(open<.15){g.strokeStyle=eyeColor;g.lineWidth=5;g.beginPath();g.moveTo(-13,1);g.quadraticCurveTo(0,6,13,1);g.stroke();}
@@ -54,7 +60,7 @@ export function drawAvatar(g,w,h,id,e,time=0,mini=false){
     g.restore();g.strokeStyle=id==='robot'?'#79b4b4':'#775166';g.lineWidth=5;g.lineCap='round';g.beginPath();const browY=-64-e.browUp*15+e.browDown*9;
     g.moveTo(x-14,browY+sign*(e.browDown*12-e.browUp*6-sadLift));g.quadraticCurveTo(x,browY-5,x+14,browY-sign*(e.browDown*12-e.browUp*6-sadLift));g.stroke();
   }
-  if(id!=='robot'){ellipse(g,-82,13,18,9,'#d77c8c45');ellipse(g,82,13,18,9,'#d77c8c45');}
+  if(id!=='robot'&&!hero){ellipse(g,-82,13,18,9,'#d77c8c45');ellipse(g,82,13,18,9,'#d77c8c45');}
   if(id==='fox'||id==='cat'){g.fillStyle='#62404c';g.beginPath();g.moveTo(-10,11);g.quadraticCurveTo(0,6,10,11);g.quadraticCurveTo(0,25,-10,11);g.fill();}
   const mouthY=id==='fox'||id==='cat'?43:37,mouthWidth=22+e.smile*24-e.pucker*11,open=e.jaw;
   if(open>.1){g.fillStyle='#573041';g.beginPath();g.ellipse(0,mouthY,mouthWidth,7+open*33,0,0,Math.PI*2);g.fill();g.save();g.beginPath();g.ellipse(0,mouthY,mouthWidth,7+open*33,0,0,Math.PI*2);g.clip();ellipse(g,0,mouthY+13+open*18,mouthWidth*.72,11,'#d58c99');rounded(g,-mouthWidth+3,mouthY-7-open*33,mouthWidth*2-6,14,4,'#fff4da');g.restore();}
@@ -71,6 +77,11 @@ export function drawFilter(g,w,h,id,e,landmarks,video,mirror,time){
   if(!landmarks)return;
   const left=point(landmarks[234]),right=point(landmarks[454]),forehead=point(landmarks[10]),nose=point(landmarks[1]);
   const faceWidth=Math.hypot(right.x-left.x,right.y-left.y);const angle=e.roll;
+  if(heroById[id]){
+    const chin=point(landmarks[152]);const center={x:(forehead.x+chin.x)/2,y:(forehead.y+chin.y)/2};
+    const faceHeight=Math.hypot(chin.x-forehead.x,chin.y-forehead.y);
+    g.save();g.translate(center.x,center.y);g.rotate(angle);g.scale(faceWidth/248,faceHeight/234);g.globalAlpha=.96;drawHeroMask(g,id,e,{live:true});g.restore();return;
+  }
   g.save();g.translate(forehead.x,forehead.y);g.rotate(angle);
   if(id==='cat'){
     for(const sign of [-1,1]){g.save();g.scale(sign,1);g.beginPath();g.moveTo(faceWidth*.2,faceWidth*.06);g.quadraticCurveTo(faceWidth*.25,-faceWidth*.48,faceWidth*.43,-faceWidth*.37);g.quadraticCurveTo(faceWidth*.58,-faceWidth*.21,faceWidth*.46,faceWidth*.19);g.fillStyle='#e4bbd1';g.fill();shape(g,[[faceWidth*.29,0],[faceWidth*.42,-faceWidth*.29],[faceWidth*.44,faceWidth*.08]],'#b982a7');g.restore();}

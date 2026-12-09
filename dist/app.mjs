@@ -13,7 +13,7 @@ function activeCharacter(){return mode==='emotion'&&$('autoEmotion').checked&&st
 function updateCharacters(){
   $('characters').replaceChildren();
   for(const character of collections[mode]){
-    const b=document.createElement('button');b.className='character';b.dataset.character=character.id;b.setAttribute('aria-label',character.name);
+    const b=document.createElement('button');b.className='character'+(character.suit?' superhero':'');b.dataset.character=character.id;b.setAttribute('aria-label',character.name);
     const thumb=document.createElement('canvas');thumb.width=144;thumb.height=132;thumb.setAttribute('aria-hidden','true');
     const label=document.createElement('span');label.textContent=character.name;b.append(thumb,label);drawThumbnail(thumb,character.id,mode);
     b.onclick=()=>{selected[mode]=character.id;if(mode==='emotion')$('autoEmotion').checked=false;updateCharacterState();};$('characters').append(b);

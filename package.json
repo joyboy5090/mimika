@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "node server.cjs",
-    "check": "node --check dist/app.mjs && node --check dist/characters.mjs && node --check dist/face-core.mjs",
+    "check": "node --check dist/app.mjs && node --check dist/characters.mjs && node --check dist/face-core.mjs && node --check dist/superheroes.mjs",
     "test": "node --test tests/face-core.test.mjs",
     "build": "node scripts/prepare-assets.cjs"
   },

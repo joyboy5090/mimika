@@ -1,6 +1,6 @@
 # Mimika
 
-Jonli yuz effektlari: uchta tanlanadigan rejim, 4 avatar, 4 AR filtr va 5 emotsiya qahramoni. MediaPipe Face Landmarker yuz, bosh va mimikani kuzatadi; Canvas 2D original qahramonlarni chizadi. Emotsiya nomlari vizual obrazlar, ichki ruhiy holat tahlili emas.
+Jonli yuz effektlari: uchta tanlanadigan rejim, 9 avatar, 9 AR filtr va 5 emotsiya qahramoni. MediaPipe Face Landmarker yuz, bosh va mimikani kuzatadi; Canvas 2D original qahramonlarni chizadi. Emotsiya nomlari vizual obrazlar, ichki ruhiy holat tahlili emas.
 
 ## Ishga tushirish
 
@@ -15,3 +15,5 @@ Kamera o‘chiq paytda demo animatsiyasi alohida belgilangan. Haqiqiy kuzatuv bo
 SDK: @mediapipe/tasks-vision 1.3.0 (LICENSE va NOTICE `dist/vendor` ichida). Rasmiy model: https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
 
 Model SHA-256: `64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff`. `npm run build` checksum va mahalliy SDK nusxalarini tekshiradi. API kaliti talab qilinmaydi. Mahalliy SDK/WASM/model fayllari saytdan yuklanadi. Google Fonts ishlamasa tizim shrifti ishlatiladi.
+
+Superqahramonlar: Spider-Man, Batman, Iron Man, Superman va Captain America. Har biri avatar hamda yuzga mos AR niqob sifatida tanlanadi. Niqoblar va kostyumlar Canvas bilan chiziladi; tashqi rasm yuklash talab qilinmaydi.
