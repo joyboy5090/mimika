@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17191c"><meta name="description" content="Rasm yuklang yoki kameradan surat oling. Uni pixel artga aylantiring va PNG formatida yuklab oling.">
+  <title>Piksel Studio — Har bir pikselda ijod</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="./" aria-label="Piksel Studio bosh sahifa"><span class="brand-icon">▟</span> piksel<span class="brand-light">studio</span><span class="beta">BETA</span></a><span class="header-note"><span class="green-dot"></span> Sizning rasmingiz. Sizning qurilmangiz.</span><button class="help-button" id="helpBtn" aria-label="Qanday ishlaydi?">?</button></header>
+  <main>
+    <section class="intro"><div><div class="eyebrow"><span></span> KICHIK PIKSELLAR. KATTA G‘OYALAR.</div><h1>Rasmingizga <span>retro ruh</span> bering.</h1><p>Bir lahzani yuklang. Uni pikselga aylantiring. O‘zingizniki qiling.</p></div><div class="intro-stamp" aria-hidden="true"><span>✦</span><small>MADE OF<br>PIXELS & YOU</small></div></section>
+    <div class="workspace">
+      <aside class="controls">
+        <section class="control-section source-section"><div class="section-heading"><h2>Rasm manbasi</h2><span>01</span></div>
+          <div class="tabs" role="group" aria-label="Rasm manbasi"><button id="uploadTab" class="tab active">↥ &nbsp; Rasm yuklash</button><button id="cameraTab" class="tab">▣ &nbsp; Kamera</button></div>
+          <div id="uploadPanel"><button id="uploadBtn" class="dropzone"><span class="upload-icon">＋</span><strong>Rasmni shu yerga tashlang</strong><span>yoki <em>fayl tanlang</em></span><small>JPG, PNG, WEBP, GIF · 20 MB gacha</small></button><input id="fileInput" type="file" accept="image/*" hidden></div>
+          <div id="cameraPanel" hidden><div class="camera-frame"><video id="video" autoplay playsinline muted></video><p id="cameraHint">Kameradan surat oling</p></div><button id="startCamera" class="secondary full">Kamerani yoqish</button><button id="captureBtn" class="secondary full" hidden>Suratga olish</button></div>
+          <p class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z"/></svg> Rasmlar serverga yuborilmaydi.</p>
+        </section>
+        <section class="control-section"><div class="section-heading"><h2>Piksel sozlamalari</h2><span>02</span></div><div class="label-row"><label for="pixelSize">Piksel o‘lchami</label><output id="pixelValue">12 px</output></div><input id="pixelSize" type="range" min="2" max="40" value="12"><div class="range-labels"><span>Mayda</span><span>Yirik</span></div><label class="field-label" for="palette">Ranglar palitrasi</label><div class="select-wrap"><select id="palette"><option value="original">Asl ranglar</option><option value="retro">Retro · 16 rang</option><option value="gameboy">Game Boy · 4 rang</option><option value="mono">Oq-qora · 4 rang</option><option value="sunset">Quyosh botishi · 6 rang</option></select></div><div id="swatches" class="swatches" aria-label="Palitra ranglari"></div><div class="label-row contrast-row"><label for="contrast">Kontrast</label><output id="contrastValue">100%</output></div><input id="contrast" type="range" min="50" max="180" value="100"><div class="range-labels"><span>Yumshoq</span><span>Yorqin</span></div></section>
+        <section class="control-section export-section"><div class="section-heading"><h2>Saqlash</h2><span>03</span></div><div class="export-info"><span>PNG format</span><span id="exportSize">1200 × 900 px</span></div><button id="downloadBtn" class="download">↓ &nbsp; PNG yuklab olish</button><button id="resetBtn" class="reset">↺ &nbsp; Sozlamalarni tiklash</button></section>
+      </aside>
+      <section class="preview-panel"><div class="preview-toolbar"><div class="preview-title"><span class="green-dot"></span><strong>Ijod maydoni</strong><span id="fileBadge" class="file-badge">Namuna rasm</span></div><div class="view-tabs" role="group" aria-label="Ko‘rinish"><button class="view-tab" data-view="original">Asl rasm</button><button class="view-tab active" data-view="pixel">Pixel art</button><button class="view-tab" data-view="compare">Taqqoslash</button></div></div>
+        <div id="stage" class="stage"><div class="canvas-shell" id="canvasShell"><canvas id="resultCanvas" width="1200" height="900" aria-label="Pixel art natijasi"></canvas><canvas id="originalCanvas" width="1200" height="900" aria-label="Asl rasm" hidden></canvas><div class="compare-divider" id="compareDivider" hidden><span>↔</span></div><input type="range" id="compareRange" min="0" max="100" value="50" aria-label="Taqqoslash chegarasi" hidden><span class="art-label" id="artLabel">PIXEL ART</span></div><div class="stage-caption"><span class="tiny-square"></span> Oddiy surat. O‘zgacha kayfiyat.</div></div>
+        <div class="preview-footer"><span id="imageInfo">1200 × 900 px <b>·</b> 12 px piksel</span><span><span class="live-dot"></span> Jonli ko‘rinish</span><button id="newImageBtn">＋ Boshqa rasm</button></div>
+      </section>
+    </div>
+    <footer><span>Bir oz nostalgiya. Juda ko‘p imkoniyat.</span><span>Hech qanday hisob kerak emas. Faqat ijod.</span><span class="footer-logo">✦ piksel bilan yaratilgan</span></footer>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="helpDialog"><button id="closeHelp" class="dialog-close" aria-label="Yopish">×</button><h2>Suratdan pikselgacha</h2><p>1. Rasm yuklang yoki kamerani yoqib suratga oling.</p><p>2. Piksel o‘lchami, ranglar va kontrastni sozlang.</p><p>3. Natijani taqqoslang va PNG sifatida saqlang.</p><p>Kamera uchun brauzer ruxsati va HTTPS yoki localhost kerak. Barcha rasmlar qurilmangizning o‘zida qayta ishlanadi.</p></dialog>
+  <script src="app.js"></script>
+</body>
+</html>
