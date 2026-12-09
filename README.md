@@ -1,13 +1,17 @@
-# Piksel Studio
+# Mimika
 
-Brauzerda ishlaydigan pixel art muharriri. Rasm yuklash, drag-and-drop, kamera, piksel o‘lchami, olti xil palitra, kontrast, kontur va dithering teksturasi, asl rasm bilan taqqoslash va PNG eksporti mavjud.
+Jonli yuz effektlari: uchta tanlanadigan rejim, 4 avatar, 4 AR filtr va 5 emotsiya qahramoni. MediaPipe Face Landmarker yuz, bosh va mimikani kuzatadi; Canvas 2D original qahramonlarni chizadi. Emotsiya nomlari vizual obrazlar, ichki ruhiy holat tahlili emas.
 
 ## Ishga tushirish
 
-Node.js bilan `npm start`, so‘ng http://localhost:4173 manzilini oching. Bog‘liqlik o‘rnatish talab qilinmaydi. `npm run check` JavaScript sintaksisini tekshiradi.
+Node.js bilan `npm ci`, `npm run build`, `npm start`. Brauzer: http://127.0.0.1:4173. `npm run check` va `npm test` tekshiruvlarni bajaradi. Hosting: `.openai/hosting.json` orqali `dist` statik fayllari.
 
-Kamera HTTPS yoki localhost va foydalanuvchi ruxsatini talab qiladi. Rasmlar serverga yuborilmaydi. Fayl limiti 20 MB, ishlov berish o‘lchami eng uzun tomoni bo‘yicha 2400 pikselgacha; katta rasmlar kichraytiriladi. GIF faylining bitta kadri ishlatiladi. PNG yuklashda joriy pixel art natijasi saqlanadi.
+Kamera HTTPS yoki localhost va ruxsat talab qiladi; audio olinmaydi. Sahifa yashirilganda kamera to‘xtaydi. Model birinchi marta yuklanadi, keyin brauzerda bajariladi. GPU ishlamasa CPU ishlatiladi. Tezlik qurilmaga bog‘liq. Kuzatuv 20 FPS gacha, chizish requestAnimationFrame bilan ishlaydi. Kamera kadrlari, yuz koordinatalari va mimika koeffitsiyentlari serverga yuborilmaydi, saqlanmaydi. PNG faqat foydalanuvchi tugmani bosganda qurilmaga yoziladi.
 
-Namuna manzarasi Canvas orqali yaratiladi, tashqi rasm xizmatiga ehtiyoj yo‘q. Google Fonts ishlamasa tizim shrifti ishlatiladi.
+Kamera o‘chiq paytda demo animatsiyasi alohida belgilangan. Haqiqiy kuzatuv bo‘lmasa interfeys jonli kuzatuv sifatida ko‘rsatmaydi. Yuz topilmasa AR video qoladi, niqob yashiriladi; avatar tabiiy holatga qaytadi. Avtomatik emotsiya rejimi almashishda sakrashlarni yumshatadi, qo‘lda obraz tanlash avtomatik rejimni o‘chiradi.
 
-Standart uslub: Neon shahar (32 rang, 8 px, 115% kontrast). Chegaralar kichik ishchi rasmda kuchaytiriladi, soyalar sovuq tusga o‘tkaziladi, ranglar belgilangan palitraga tushiriladi va tartibli dithering qo‘llanadi. Preview hamda PNG bir xil algoritmdan foydalanadi. Filtr yangi obyekt yoki kompozitsiya yaratmaydi. `npm test` algoritmning rang, alpha va deterministik natija shartlarini tekshiradi.
+## Model va litsenziya
+
+SDK: @mediapipe/tasks-vision 1.3.0 (LICENSE va NOTICE `dist/vendor` ichida). Rasmiy model: https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+
+Model SHA-256: `64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff`. `npm run build` checksum va mahalliy SDK nusxalarini tekshiradi. API kaliti talab qilinmaydi. Mahalliy SDK/WASM/model fayllari saytdan yuklanadi. Google Fonts ishlamasa tizim shrifti ishlatiladi.

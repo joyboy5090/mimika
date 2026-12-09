@@ -1,1 +1,14 @@
-{"name":"piksel-studio","version":"1.1.0","private":true,"scripts":{"start":"node server.cjs","check":"node --check dist/app.js && node --check dist/pixel-engine.js","test":"node --test tests/pixel-engine.test.cjs"}}
+{
+  "name": "mimika-studio",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.cjs",
+    "check": "node --check dist/app.mjs && node --check dist/characters.mjs && node --check dist/face-core.mjs",
+    "test": "node --test tests/face-core.test.mjs",
+    "build": "node scripts/prepare-assets.cjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.3.0"
+  }
+}
