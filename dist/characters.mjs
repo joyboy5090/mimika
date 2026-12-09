@@ -73,6 +73,7 @@ export function drawAvatar(g,w,h,id,e,time=0,mini=false){
   g.restore();g.restore();
 }
 export function drawFilter(g,w,h,id,e,landmarks,video,mirror,time){
+  if(!video&&drawComicAvatar(g,w,h,id,e,time,false))return;
   let point;
   const sourceWidth=video?.videoWidth||video?.naturalWidth,sourceHeight=video?.videoHeight||video?.naturalHeight;
   if(sourceWidth){const crop=coverGeometry(sourceWidth,sourceHeight,w,h,mirror);g.save();if(mirror){g.translate(w,0);g.scale(-1,1);}g.drawImage(video,crop.x,crop.y,crop.width,crop.height);g.restore();point=crop.point;}

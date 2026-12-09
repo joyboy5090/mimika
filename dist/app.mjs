@@ -1,5 +1,5 @@
 import {neutral,extractExpression,smooth,demoExpression,EmotionLatch} from './face-core.mjs';
-import {collections,drawScene,drawThumbnail} from './characters.mjs?v=comic-1';
+import {collections,drawScene,drawThumbnail} from './characters.mjs?v=comic-2';
 import {onComicReady,comicRegions} from './comic-art.mjs';
 const $=id=>document.getElementById(id), canvas=$('scene'), g=canvas.getContext('2d'), video=$('video');
 const selected={avatar:'fox',filter:'cat',emotion:'joy'};
