@@ -1,6 +1,6 @@
 # Mimika
 
-Jonli yuz effektlari: uchta tanlanadigan rejim, 9 avatar, 9 AR filtr va 5 emotsiya qahramoni. MediaPipe Face Landmarker yuz, bosh va mimikani kuzatadi; Canvas 2D original qahramonlarni chizadi. Emotsiya nomlari vizual obrazlar, ichki ruhiy holat tahlili emas.
+Jonli yuz effektlari: uchta tanlanadigan rejim, 11 avatar, 11 AR filtr va 5 emotsiya qahramoni. MediaPipe Face Landmarker yuz, bosh va mimikani kuzatadi; Canvas 2D original qahramonlarni chizadi. Emotsiya nomlari vizual obrazlar, ichki ruhiy holat tahlili emas.
 
 ## Ishga tushirish
 
@@ -19,3 +19,5 @@ Model SHA-256: `64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff
 Superqahramonlar: Spider-Man, Batman, Iron Man, Superman va Captain America. Har biri avatar hamda yuzga mos AR niqob sifatida tanlanadi. Niqoblar va kostyumlar Canvas bilan chiziladi; tashqi rasm yuklash talab qilinmaydi.
 
 AR superqahramon niqoblari 468 ta haqiqiy yuz nuqtasi va 898 uchburchakdan iborat WebGL to‘riga joylashtiriladi. Ko‘zlar va og‘iz uchun ochiq joylar bor. Asos topologiyasi MediaPipe canonical_face_model.obj (Apache-2.0); manba: https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/modules/face_geometry/data/canonical_face_model.obj. WebGL bo‘lmasa yuz konturiga kesilgan Canvas varianti ishlaydi.
+
+Komiks rasmlari foydalanuvchi bergan `dist/assets/comic-reference-v1.png` asl manbasidan olinadi. Fayl o‘zgartirilmaydi; portret va yuz teksturasi faqat Canvas chizish paytida manba to‘rtburchaklaridan olinadi. Asl rasmning PREVIEW belgilari manbada saqlangan. Tasvir yaratish xizmati rad javobi qaytargani uchun yangi generatsiya ishlatilmagan. Hulk va Iron Man Neon qo‘shildi. Portret bosh harakatiga, ko‘z qisish va og‘iz ochilishiga mos deformatsiyalanadi; AR tekstura mavjud yuz to‘riga qo‘yiladi.

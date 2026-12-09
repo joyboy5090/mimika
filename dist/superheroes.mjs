@@ -3,8 +3,12 @@ export const heroes=[
   {id:'batman',name:'Batman',color:'#74788f',suit:'#424655',cape:'#252536',description:'Uchli quloqli qora niqob va sariq belgi. Bosh burilishiga mos tungi qahramon.'},
   {id:'ironman',name:'Iron Man',color:'#d7aa60',suit:'#b54b50',cape:null,description:'Oltin dubulg‘a va yorqin reaktor. Temir qahramon ham mimikangizni takrorlaydi.'},
   {id:'superman',name:'Superman',color:'#719bcc',suit:'#3768a3',cape:'#b84152',description:'Qizil plash, ko‘k kostyum va mashhur S belgisi. Tabassum bilan sahnaga chiqing.'},
-  {id:'captain',name:'Captain America',color:'#7397bf',suit:'#395e94',cape:null,description:'A harfli ko‘k niqob va yulduzli kostyum. Jonli avatar yoki AR filtrda tanlang.'}
+  {id:'captain',name:'Captain America',color:'#7397bf',suit:'#395e94',cape:null,description:'A harfli ko‘k niqob va yulduzli kostyum. Jonli avatar yoki AR filtrda tanlang.'},
+  {id:'hulk',name:'Hulk',color:'#79a64b',suit:'#4f7c36',cape:null,description:'Komiks uslubidagi yashil gigant. Bosh va yuz harakatlaringizga mos jonlanadi.'},
+  {id:'ironman_neon',name:'Iron Man · Neon',color:'#d6bd7c',suit:'#355d70',cape:null,description:'Komiksdagi ikkinchi oltin-ko‘k zirh varianti. Yorqin detallar va metall soyalar.'}
 ];
+const comicOrder=['ironman','captain','spiderman','ironman_neon','hulk','batman','superman'];
+heroes.sort((a,b)=>comicOrder.indexOf(a.id)-comicOrder.indexOf(b.id));
 export const heroById=Object.fromEntries(heroes.map(hero=>[hero.id,hero]));
 const polygon=(g,points,color)=>{g.fillStyle=color;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();};
 function oval(g,x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,Math.max(.8,ry),0,0,Math.PI*2);g.fill();}

@@ -1,4 +1,5 @@
 import {canonicalPoints,triangles} from './face-topology.mjs';
+import {drawComicTexture,comicRevision,comicReady} from './comic-art.mjs';
 const SIZE=512,xy=index=>canonicalPoints[index].map(value=>value*SIZE);
 export const eyeLoops=[[33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246],[263,249,390,373,374,380,381,382,362,398,384,385,386,387,388,466]];
 export const mouthLoop=[78,95,88,178,87,14,317,402,318,324,308,415,310,311,312,13,82,81,80,191];
@@ -34,7 +35,9 @@ function textureFor(id){
     polygon(g,[[0,0],[512,0],[500,155],[420,137],[330,110],[230,145],[130,133],[0,180]],'#242533');
     g.strokeStyle='#242533';g.lineWidth=18;g.lineCap='round';g.beginPath();g.moveTo(265,102);g.bezierCurveTo(332,134,320,177,286,174);g.stroke();
   }
-  if(id!=='superman'){
+  const center=loop=>loop.reduce((p,index)=>{const q=xy(index);return[p[0]+q[0]/loop.length,p[1]+q[1]/loop.length];},[0,0]);
+  const comic=drawComicTexture(g,id,SIZE,[...eyeLoops.map(center),center(mouthLoop)]);
+  if(id!=='superman'&&!comic){
     for(const loop of eyeLoops){outlineFeature(g,loop,id==='ironman'?'#6f513e':'#202433',27);outlineFeature(g,loop,id==='ironman'?'#c5f3ff':'#f4ecd5',16);outlineFeature(g,loop,'#33293c',3);}
   }
   // The wearer's real eyes and mouth stay visible and move with their own landmarks.
@@ -66,19 +69,21 @@ class FaceMeshRenderer{
   draw(id,landmarks,point,w,h){
     if(this.lost)return null;const gl=this.gl;
     const probe=point(landmarks[33]);
-    if(this.lastLandmarks===landmarks&&this.lastId===id&&this.canvas.width===w&&this.canvas.height===h&&this.lastProbeX===probe.x)return this.canvas;
+    const revision=comicRevision();
+    if(this.lastLandmarks===landmarks&&this.lastId===id&&this.canvas.width===w&&this.canvas.height===h&&this.lastProbeX===probe.x&&this.lastRevision===revision)return this.canvas;
     if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;}
     gl.viewport(0,0,w,h);gl.useProgram(this.program);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    if(!this.textures.has(id)){
-      const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,textureFor(id));this.textures.set(id,t);
+    const key=id+':'+revision;
+    if(!this.textures.has(key)){
+      const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,textureFor(id));this.textures.set(key,t);
     }
-    gl.bindTexture(gl.TEXTURE_2D,this.textures.get(id));
+    gl.bindTexture(gl.TEXTURE_2D,this.textures.get(key));
     const noseZ=landmarks[1].z||0,faceWidth=Math.abs(landmarks[454].x-landmarks[234].x)||.2;
     for(let i=0;i<468;i++){const p=point(landmarks[i]);this.vertices[i*3]=p.x/w*2-1;this.vertices[i*3+1]=1-p.y/h*2;this.vertices[i*3+2]=Math.max(-.95,Math.min(.95,landmarks[i].z||0));this.lighting[i]=Math.max(.64,Math.min(1.08,1.05-((landmarks[i].z||0)-noseZ)/faceWidth*.55));}
     gl.bindBuffer(gl.ARRAY_BUFFER,this.position);gl.bufferData(gl.ARRAY_BUFFER,this.vertices,gl.DYNAMIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER,this.shade);gl.bufferData(gl.ARRAY_BUFFER,this.lighting,gl.DYNAMIC_DRAW);
     gl.drawElements(gl.TRIANGLES,triangles.length*3,gl.UNSIGNED_SHORT,0);
-    this.lastLandmarks=landmarks;this.lastId=id;this.lastProbeX=probe.x;return this.canvas;
+    this.lastLandmarks=landmarks;this.lastId=id;this.lastProbeX=probe.x;this.lastRevision=revision;return this.canvas;
   }
 }
 let renderer,failed=false;
