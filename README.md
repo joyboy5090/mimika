@@ -17,3 +17,5 @@ SDK: @mediapipe/tasks-vision 1.3.0 (LICENSE va NOTICE `dist/vendor` ichida). Ras
 Model SHA-256: `64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff`. `npm run build` checksum va mahalliy SDK nusxalarini tekshiradi. API kaliti talab qilinmaydi. Mahalliy SDK/WASM/model fayllari saytdan yuklanadi. Google Fonts ishlamasa tizim shrifti ishlatiladi.
 
 Superqahramonlar: Spider-Man, Batman, Iron Man, Superman va Captain America. Har biri avatar hamda yuzga mos AR niqob sifatida tanlanadi. Niqoblar va kostyumlar Canvas bilan chiziladi; tashqi rasm yuklash talab qilinmaydi.
+
+AR superqahramon niqoblari 468 ta haqiqiy yuz nuqtasi va 898 uchburchakdan iborat WebGL to‘riga joylashtiriladi. Ko‘zlar va og‘iz uchun ochiq joylar bor. Asos topologiyasi MediaPipe canonical_face_model.obj (Apache-2.0); manba: https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/modules/face_geometry/data/canonical_face_model.obj. WebGL bo‘lmasa yuz konturiga kesilgan Canvas varianti ishlaydi.

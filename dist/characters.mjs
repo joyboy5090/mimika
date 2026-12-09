@@ -1,5 +1,6 @@
 import {clamp,coverGeometry} from './face-core.mjs';
 import {heroes,heroById,drawHeroMask,drawHeroBadge} from './superheroes.mjs';
+import {drawFittedMask} from './mask-mesh.mjs';
 export const collections={
   avatar:[{id:'fox',name:'Tulki',color:'#e7a273',description:'Qiziquvchan do‘st: tabassum, ko‘z qisish va bosh harakatingizni takrorlaydi.'},{id:'cat',name:'Mushuk',color:'#c8b2ee',description:'Mayin quloqlar, sho‘x tabassum. Mimikangiz bilan jonlanadi.'},{id:'robot',name:'Robot',color:'#a5d5d6',description:'Raqamli do‘stingiz ham kuladi, hayron qoladi va ko‘z qisadi.'},{id:'cloud',name:'Bulut',color:'#e9e0f7',description:'Yengil va yumshoq. Yuz ifodalaringizni takrorlaydigan kichik bulut.'}],
   filter:[{id:'cat',name:'Mushukcha',color:'#d8b1c9',description:'Yuzingizga mos quloqlar, burun va mo‘ylovlar. Boshingiz bilan birga harakatlanadi.'},{id:'glasses',name:'Yulduz ko‘zoynak',color:'#dec183',description:'Ko‘zlaringizga yopishadigan yulduzli ko‘zoynak. Tabassum bilan yaltiraydi.'},{id:'crown',name:'Gulchambar',color:'#b6ce92',description:'Peshonangiz ustida bahor. Bosh burilishiga mos gullar.'},{id:'alien',name:'Kosmik mehmon',color:'#a8d6b8',description:'Antenna, yaltiragan yonoqlar va kichik kosmik do‘st kayfiyati.'}],
@@ -78,6 +79,7 @@ export function drawFilter(g,w,h,id,e,landmarks,video,mirror,time){
   const left=point(landmarks[234]),right=point(landmarks[454]),forehead=point(landmarks[10]),nose=point(landmarks[1]);
   const faceWidth=Math.hypot(right.x-left.x,right.y-left.y);const angle=e.roll;
   if(heroById[id]){
+    if(drawFittedMask(g,w,h,id,landmarks,point))return;
     const chin=point(landmarks[152]);const center={x:(forehead.x+chin.x)/2,y:(forehead.y+chin.y)/2};
     const faceHeight=Math.hypot(chin.x-forehead.x,chin.y-forehead.y);
     g.save();g.translate(center.x,center.y);g.rotate(angle);g.scale(faceWidth/248,faceHeight/234);g.globalAlpha=.96;drawHeroMask(g,id,e,{live:true});g.restore();return;

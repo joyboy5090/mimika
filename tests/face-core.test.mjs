@@ -8,3 +8,13 @@ test('smoothing is independent of rendering frame rate',()=>{const a=neutral(),b
 test('emotion characters react to visible expression combinations',()=>{assert.equal(pickEmotion(neutral()),'calm');assert.equal(pickEmotion({...neutral(),smile:.8}),'joy');assert.equal(pickEmotion({...neutral(),browDown:.6}),'anger');assert.equal(pickEmotion({...neutral(),frown:.5}),'sadness');assert.equal(pickEmotion({...neutral(),jaw:.5,wide:.5}),'surprise');});
 test('automatic characters resist transient expression flicker',()=>{const latch=new EmotionLatch(),e={...neutral(),smile:.8};latch.update(e,100);assert.equal(latch.update(e,200),'calm');assert.equal(latch.update(e,1100),'joy');latch.update(neutral(),1150);assert.equal(latch.update(e,1250),'joy');});
 test('AR landmark projection follows cover crop and mirror',()=>{const normal=coverGeometry(1920,1080,960,960,false);assert.deepEqual(normal.point({x:.5,y:.5}),{x:480,y:480});const mirrored=coverGeometry(1920,1080,960,960,true);const p={x:.7,y:.4};assert.ok(Math.abs(normal.point(p).x+mirrored.point(p).x-960)<.00001);assert.equal(normal.point(p).y,mirrored.point(p).y);});
+
+// Mesh topology must preserve the feature holes when fitted and mirrored.
+import {canonicalPoints,triangles} from '../dist/face-topology.mjs';
+import {eyeLoops,mouthLoop,faceLoop} from '../dist/mask-mesh.mjs';
+test('fitted mask topology uses valid face points and non-degenerate triangles',()=>{
+ assert.equal(canonicalPoints.length,468);assert.equal(triangles.length,898);
+ for(const p of canonicalPoints)for(const n of p)assert.ok(n>=0&&n<=1);
+ for(const t of triangles){assert.equal(new Set(t).size,3);for(const index of t)assert.ok(index>=0&&index<468);}
+ for(const feature of [...eyeLoops,mouthLoop,faceLoop]){assert.equal(new Set(feature).size,feature.length);for(const index of feature)assert.ok(index<468);}
+});
