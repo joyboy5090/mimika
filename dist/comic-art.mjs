@@ -1,3 +1,6 @@
+import {affineFromTriangles} from './art-geometry.mjs';
+export {affineFromTriangles} from './art-geometry.mjs';
+import {drawSuppliedTexture,suppliedRevision} from './supplied-art.mjs';
 // User-supplied reference artwork is retained intact; crops happen only while drawing.
 export const comicRegions={
   ironman:{head:[154,282,151,338],portrait:[153,278,152,630],eyes:[[182,457],[270,458]],mouth:[230,566],base:'#b63848'},
@@ -9,15 +12,10 @@ export const comicRegions={
 let image=null,revision=0;const listeners=new Set();
 export function onComicReady(callback){listeners.add(callback);ensureComicArt();return()=>listeners.delete(callback);}
 export function ensureComicArt(){if(image||typeof Image==='undefined')return;image=new Image();image.onload=()=>{revision++;for(const fn of listeners)fn();};image.onerror=()=>{image=null;};image.src=new URL('./assets/comic-reference-v1.png',import.meta.url).href;}
-export function comicRevision(){ensureComicArt();return revision;}
+export function comicRevision(){ensureComicArt();return revision+suppliedRevision();}
 export function comicReady(id){ensureComicArt();return !!comicRegions[id]&&!!image?.complete&&image.naturalWidth>0;}
-export function affineFromTriangles(source,target){
-  const [[x0,y0],[x1,y1],[x2,y2]]=source,[[u0,v0],[u1,v1],[u2,v2]]=target;
-  const det=x0*(y1-y2)+x1*(y2-y0)+x2*(y0-y1);if(Math.abs(det)<.00001)return null;
-  const coefficient=values=>[(values[0]*(y1-y2)+values[1]*(y2-y0)+values[2]*(y0-y1))/det,(values[0]*(x2-x1)+values[1]*(x0-x2)+values[2]*(x1-x0))/det,(values[0]*(x1*y2-x2*y1)+values[1]*(x2*y0-x0*y2)+values[2]*(x0*y1-x1*y0))/det];
-  const a=coefficient([u0,u1,u2]),b=coefficient([v0,v1,v2]);return [a[0],b[0],a[1],b[1],a[2],b[2]];
-}
 export function drawComicTexture(g,id,size,anchors){
+  if(drawSuppliedTexture(g,id,size,anchors))return true;
   if(!comicReady(id))return false;const region=comicRegions[id];
   const transform=affineFromTriangles([...region.eyes,region.mouth],anchors);if(!transform)return false;
   g.fillStyle=region.base;g.fillRect(0,0,size,size);g.save();g.setTransform(...transform);

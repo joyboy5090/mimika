@@ -1,9 +1,10 @@
+import {onSuppliedReady,preloadSuppliedArt,suppliedArt} from './supplied-art.mjs';
 import {t,getLanguage,setLanguage,bindStaticTranslations} from './i18n.mjs';
 import {neutral,extractExpression,smooth,demoExpression,EmotionLatch} from './face-core.mjs';
-import {collections,drawScene,drawThumbnail} from './characters.mjs?v=comic-2';
-import {onComicReady,comicRegions} from './comic-art.mjs';
+import {collections,drawScene,drawThumbnail} from './characters.mjs?v=supplied-1';
+import {onComicReady,comicRegions} from './comic-art.mjs?v=supplied-1';
 const $=id=>document.getElementById(id), canvas=$('scene'), g=canvas.getContext('2d'), video=$('video');
-const selected={avatar:'fox',filter:'cat',emotion:'joy'};
+const selected={avatar:'spiderman',filter:'spiderman',emotion:'joy'};
 let mode='avatar',background='violet',status='demo',stream=null,detector=null,modelPromise=null,request=0,lastFrame=-1,lastDetect=0,lastTime=performance.now(),lastSeen=0,lastUi=0,trackedFrames=0,fpsStart=0,framesPerSecond=0,landmarks=null,expression=neutral(),target=neutral(),toastTimer;
 let latch=new EmotionLatch(),cameraState='demo';
 let displayedCharacter='',errorKey='',toastKey='';
@@ -15,7 +16,7 @@ function activeCharacter(){return mode==='emotion'&&$('autoEmotion').checked&&st
 function updateCharacters(){
   $('characters').replaceChildren();
   for(const character of collections[mode]){
-    const b=document.createElement('button');b.className='character'+(character.suit?' superhero':'')+(comicRegions[character.id]?' comic':'');b.dataset.character=character.id;b.setAttribute('aria-label',t(character.name));
+    const b=document.createElement('button');b.className='character'+(character.suit?' superhero':'')+(suppliedArt[character.id]?' supplied':comicRegions[character.id]?' comic':'');b.dataset.character=character.id;b.setAttribute('aria-label',t(character.name));
     const thumb=document.createElement('canvas');thumb.width=144;thumb.height=132;thumb.setAttribute('aria-hidden','true');
     const label=document.createElement('span');label.textContent=t(character.name);b.append(thumb,label);
     b.onclick=()=>{selected[mode]=character.id;if(mode==='emotion')$('autoEmotion').checked=false;updateCharacterState();};$('characters').append(b);
@@ -109,6 +110,8 @@ for(const id of ['helpButton','aboutButton'])$(id).onclick=()=>$('helpDialog').s
 $('helpDialog').addEventListener('click',event=>{if(event.target===$('helpDialog')){const r=event.target.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)event.target.close();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(stream||status==='loading'))stopCamera({silent:true});});
 window.addEventListener('pagehide',()=>{stopCamera({silent:true});detector?.close();detector=null;});
+onSuppliedReady(()=>{document.querySelectorAll('[data-character]').forEach(button=>drawThumbnail(button.querySelector('canvas'),button.dataset.character,mode));});
+preloadSuppliedArt();
 onComicReady(()=>{document.querySelectorAll('[data-character]').forEach(button=>{drawThumbnail(button.querySelector('canvas'),button.dataset.character,mode);});});
 
 function characterDescription(character){

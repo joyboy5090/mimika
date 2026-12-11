@@ -1,5 +1,6 @@
+import {drawSuppliedAccessories,suppliedArt,loadSuppliedImage} from './supplied-art.mjs';
 import {canonicalPoints,triangles} from './face-topology.mjs';
-import {drawComicTexture,comicRevision,comicReady} from './comic-art.mjs';
+import {drawComicTexture,comicRevision,comicReady} from './comic-art.mjs?v=supplied-1';
 const SIZE=512,xy=index=>canonicalPoints[index].map(value=>value*SIZE);
 export const eyeLoops=[[33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246],[263,249,390,373,374,380,381,382,362,398,384,385,386,387,388,466]];
 export const mouthLoop=[78,95,88,178,87,14,317,402,318,324,308,415,310,311,312,13,82,81,80,191];
@@ -101,6 +102,7 @@ export function drawFittedMask(g,w,h,id,landmarks,point){
   drawAccessories(g,id,landmarks,point);return true;
 }
 function drawAccessories(g,id,landmarks,point){
+  if(suppliedArt[id]&&loadSuppliedImage(id,'mask')){drawSuppliedAccessories(g,id,landmarks,point);return;}
   if(id!=='batman'&&id!=='captain')return;
   const l=point(landmarks[33]),r=point(landmarks[263]),forehead=point(landmarks[10]);
   let ax=r.x-l.x,ay=r.y-l.y;const length=Math.hypot(ax,ay);if(length<1)return;
