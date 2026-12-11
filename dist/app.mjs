@@ -1,14 +1,15 @@
-import {isClosedMask} from './full-head-mask.mjs?v=mask-shape-2';
+import {has3DModel,modelState,modelUrl,on3DReady,load3DModel,dispose3D} from './helmets-3d.mjs';
+import {isClosedMask} from './full-head-mask.mjs?v=helmets-3d-1';
 import {onSuppliedReady,preloadSuppliedArt,suppliedArt} from './supplied-art.mjs';
 import {t,getLanguage,setLanguage,bindStaticTranslations} from './i18n.mjs';
 import {neutral,extractExpression,smooth,demoExpression,EmotionLatch} from './face-core.mjs';
-import {collections,drawScene,drawThumbnail} from './characters.mjs?v=mask-shape-2';
-import {onComicReady,comicRegions} from './comic-art.mjs?v=mask-shape-2';
+import {collections,drawScene,drawThumbnail} from './characters.mjs?v=helmets-3d-1';
+import {onComicReady,comicRegions} from './comic-art.mjs?v=helmets-3d-1';
 const $=id=>document.getElementById(id), canvas=$('scene'), g=canvas.getContext('2d'), video=$('video');
 const selected={avatar:'spiderman',filter:'spiderman',emotion:'joy'};
 let mode='avatar',background='violet',status='demo',stream=null,detector=null,modelPromise=null,request=0,lastFrame=-1,lastDetect=0,lastTime=performance.now(),lastSeen=0,lastUi=0,trackedFrames=0,fpsStart=0,framesPerSecond=0,landmarks=null,expression=neutral(),target=neutral(),toastTimer;
 let latch=new EmotionLatch(),cameraState='demo';
-let displayedCharacter='',errorKey='',toastKey='';
+let displayedCharacter='',errorKey='',toastKey='',facialMatrix=null;
 const setText=(id,text)=>{const element=$(id);if(element.textContent!==text)element.textContent=text;};
 const expressionNames=()=>({joy:t('☺ Tabassum'),anger:t('♨ Qosh chimirish'),sadness:t('☂ Mayin ifoda'),surprise:t('✦ Hayrat ifodasi'),calm:t('◉ Tabiiy ifoda')});
 function toast(message){toastKey=message;$('toast').textContent=t(message);$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),4000);}
@@ -17,7 +18,7 @@ function activeCharacter(){return mode==='emotion'&&$('autoEmotion').checked&&st
 function updateCharacters(){
   $('characters').replaceChildren();
   for(const character of collections[mode]){
-    const b=document.createElement('button');b.className='character'+(character.suit?' superhero':'')+(suppliedArt[character.id]?' supplied':comicRegions[character.id]?' comic':'');b.dataset.character=character.id;b.setAttribute('aria-label',t(character.name));
+    const b=document.createElement('button');b.className='character'+(character.suit?' superhero':'')+(suppliedArt[character.id]?' supplied':comicRegions[character.id]?' comic':'');b.dataset.character=character.id;if(mode==='filter'&&has3DModel(character.id))b.classList.add('model-3d');b.setAttribute('aria-label',t(character.name));
     const thumb=document.createElement('canvas');thumb.width=144;thumb.height=132;thumb.setAttribute('aria-hidden','true');
     const label=document.createElement('span');label.textContent=t(character.name);b.append(thumb,label);
     b.onclick=()=>{selected[mode]=character.id;if(mode==='emotion')$('autoEmotion').checked=false;updateCharacterState();};$('characters').append(b);
@@ -32,7 +33,7 @@ function updateCharacterState(){const id=activeCharacter(),character=collections
   displayedCharacter=id;
   document.querySelectorAll('[data-character]').forEach(b=>{b.classList.toggle('selected',b.dataset.character===id);b.setAttribute('aria-pressed',String(b.dataset.character===id));});
   $('characterDescription').textContent=characterDescription(character);$('characterTitle').textContent=mode==='filter'?t(character.name):t('Salom, {name}!',{name:t(character.name)});
-  $('stageKicker').textContent={avatar:t('SIZNING VIRTUAL QAHRAMONINGIZ'),filter:t('YUZINGIZGA MOS JONLI FILTR'),emotion:t('MIMIKANGIZDAN ILHOMLANGAN OBRAZ')}[mode];
+  $('stageKicker').textContent={avatar:t('SIZNING VIRTUAL QAHRAMONINGIZ'),filter:t('YUZINGIZGA MOS JONLI FILTR'),emotion:t('MIMIKANGIZDAN ILHOMLANGAN OBRAZ')}[mode];update3DControls();
 }
 function setMode(next){mode=next;document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('active',b.dataset.mode===mode);b.setAttribute('aria-pressed',String(b.dataset.mode===mode));});updateCharacters();updateUi();}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
@@ -52,20 +53,20 @@ function updateUi(){
   setText('expressionLabel',live?(expressionNames()[latch.current]||expressionNames().calm):lost?t('◌ Yuz topilmadi'):loading?t('◌ Tayyorlanmoqda'):t('☺ Demo animatsiya'));
   $('cameraButton').classList.toggle('running',!!stream||loading);setText('cameraButton',loading?t('Yuklashni bekor qilish'):stream?t('◉ Kamerani o‘chirish'):t('◉ Kamerani yoqish'));
   $('stageOverlay').hidden=!loading;$('snapshotButton').disabled=loading;
-  setText('snapshotButton',status==='demo'?t('▣ Demo suratni saqlash'):t('▣ Surat saqlash'));
+  setText('snapshotButton',status==='demo'?t('▣ Demo suratni saqlash'):t('▣ Surat saqlash'));update3DControls();
 }
 async function initializeDetector(){
   if(detector)return detector;if(modelPromise)return modelPromise;
   modelPromise=(async()=>{
     const {FilesetResolver,FaceLandmarker}=await import('./vendor/vision_bundle.mjs');
     const vision=await FilesetResolver.forVisionTasks(new URL('./vendor/wasm/',import.meta.url).href);
-    const options={baseOptions:{modelAssetPath:new URL('./models/face_landmarker.task',import.meta.url).href,delegate:'GPU'},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true,minFaceDetectionConfidence:.5,minFacePresenceConfidence:.5,minTrackingConfidence:.5};
+    const options={baseOptions:{modelAssetPath:new URL('./models/face_landmarker.task',import.meta.url).href,delegate:'GPU'},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true,outputFacialTransformationMatrixes:true,minFaceDetectionConfidence:.5,minFacePresenceConfidence:.5,minTrackingConfidence:.5};
     try{return await FaceLandmarker.createFromOptions(vision,options);}catch{options.baseOptions.delegate='CPU';return await FaceLandmarker.createFromOptions(vision,options);}
   })();
   try{detector=await modelPromise;return detector;}finally{modelPromise=null;}
 }
 function stopCamera({silent=false}={}){
-  request++;if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}video.pause();video.srcObject=null;landmarks=null;status='demo';cameraState='demo';expression=neutral();target=neutral();lastFrame=-1;framesPerSecond=0;latch=new EmotionLatch();updateUi();updateCharacterState();if(!silent)toast('Kamera o‘chirildi. Demo ko‘rinish qaytdi.');
+  request++;if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}video.pause();video.srcObject=null;landmarks=null;facialMatrix=null;status='demo';cameraState='demo';expression=neutral();target=neutral();lastFrame=-1;framesPerSecond=0;latch=new EmotionLatch();updateUi();updateCharacterState();if(!silent)toast('Kamera o‘chirildi. Demo ko‘rinish qaytdi.');
 }
 async function startCamera(){
   if(!navigator.mediaDevices?.getUserMedia){setError('Kamera uchun saytni HTTPS yoki localhost manzilida oching.');return;}
@@ -90,14 +91,14 @@ function loop(time){
     lastFrame=video.currentTime;lastDetect=time;
     try{
       const result=detector.detectForVideo(video,time);const next=extractExpression(result,Number($('sensitivity').value)/100,$('mirror').checked);
-      if(next){target=next;landmarks=result.faceLandmarks[0];lastSeen=time;status='live';}else if(time-lastSeen>300){target=neutral();landmarks=null;status='searching';}
+      if(next){target=next;landmarks=result.faceLandmarks[0];facialMatrix=result.facialTransformationMatrixes?.[0]?.data??null;lastSeen=time;status='live';}else if(time-lastSeen>300){target=neutral();landmarks=null;facialMatrix=null;status='searching';}
       trackedFrames++;if(time-fpsStart>1000){framesPerSecond=Math.round(trackedFrames*1000/(time-fpsStart));trackedFrames=0;fpsStart=time;}
     }catch{stopCamera({silent:true});setError('Yuz kuzatuvida xato yuz berdi. Kamerani qayta yoqing.');}
   }
   if(status==='demo')expression=demoExpression(time);
   else expression=smooth(expression,target,delta);
   if(status==='live')latch.update(expression,time);if(displayedCharacter!==activeCharacter())updateCharacterState();
-  drawScene(g,canvas.width,canvas.height,{mode,character:activeCharacter(),expression,time,background,landmarks,video:stream?video:null,mirror:$('mirror').checked});
+  drawScene(g,canvas.width,canvas.height,{mode,character:activeCharacter(),expression,time,background,landmarks,video:stream?video:null,mirror:$('mirror').checked,matrix:facialMatrix,previewYaw:$('autoRotate3D').checked?undefined:Number($('modelRotation').value)*Math.PI/180});
   if(time-lastUi>140){lastUi=time;updateUi();$('smileMeter').style.width=expression.smile*100+'%';$('blinkMeter').style.width=Math.max(expression.blinkLeft,expression.blinkRight)*100+'%';$('jawMeter').style.width=expression.jaw*100+'%';}
   requestAnimationFrame(loop);
 }
@@ -110,16 +111,30 @@ $('fullscreenButton').onclick=async()=>{try{if(document.fullscreenElement)await 
 for(const id of ['helpButton','aboutButton'])$(id).onclick=()=>$('helpDialog').showModal();$('closeHelp').onclick=()=>$('helpDialog').close();
 $('helpDialog').addEventListener('click',event=>{if(event.target===$('helpDialog')){const r=event.target.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)event.target.close();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(stream||status==='loading'))stopCamera({silent:true});});
-window.addEventListener('pagehide',()=>{stopCamera({silent:true});detector?.close();detector=null;});
+window.addEventListener('pagehide',()=>{stopCamera({silent:true});detector?.close();detector=null;dispose3D();});
 onSuppliedReady(()=>{document.querySelectorAll('[data-character]').forEach(button=>drawThumbnail(button.querySelector('canvas'),button.dataset.character,mode));});
 preloadSuppliedArt();
 onComicReady(()=>{document.querySelectorAll('[data-character]').forEach(button=>{drawThumbnail(button.querySelector('canvas'),button.dataset.character,mode);});});
 
 function characterDescription(character){
+ if(mode==='filter'&&has3DModel(character.id))return t('Haqiqiy 3D dubulg‘a: yon, quloq va orqa qismlari yopiq. Bosh burilishiga mos aylanadi.');
  if(mode==='filter'&&(suppliedArt[character.id]||character.id==='ironman_neon'))return t(isClosedMask(character.id)?'Yopiq niqob bosh va soch qismini qoplaydi. Haqiqiy ko‘z va og‘iz ko‘rsatilmaydi.':'Niqob bosh va soch qismini qoplaydi; bosh harakatiga mos ergashadi.');
  if(mode==='filter'&&character.suit)return t('{name} niqobi yuzingizga mos joylashib, bosh va ko‘z harakatiga ergashadi.',{name:t(character.name)});
  return t(character.description);
 }
+
+function update3DControls(){
+ const id=activeCharacter(),visible=mode==='filter'&&has3DModel(id);$('modelControls').hidden=!visible;if(!visible)return;
+ load3DModel(id);const state=modelState(id),live=!!stream||status==='loading';
+ setText('modelStatus',state==='ready'?t('3D model tayyor · bosh to‘liq o‘ralgan'):state==='unavailable'?t('3D ochilmadi · 2D niqob ishlayapti'):t('3D model yuklanmoqda…'));
+ $('modelControls').dataset.state=state;$('modelRotation').disabled=live;$('autoRotate3D').disabled=live;
+ setText('modelRotationValue',$('autoRotate3D').checked?t('Avtomatik'):Number($('modelRotation').value)+'°');
+ setText('modelHint',live?t('Boshni yon tomonga sekin buring. Yuz aniqlanib turganda 3D kuzatuv ishlaydi.'):t('Kamerasiz 360° ko‘ring. Slayder bilan yon va orqa qismini tekshiring.'));
+ $('modelDownload').href=modelUrl(id);$('modelDownload').download=id+'-helmet.glb';
+}
+$('modelRotation').oninput=()=>{$('autoRotate3D').checked=false;update3DControls();};$('autoRotate3D').onchange=update3DControls;
+on3DReady(()=>{update3DControls();if(mode==='filter')document.querySelectorAll('[data-character]').forEach(button=>drawThumbnail(button.querySelector('canvas'),button.dataset.character,mode));});
+
 const translateStatic=bindStaticTranslations();
 function applyLanguage(){
  translateStatic();document.documentElement.lang=getLanguage();

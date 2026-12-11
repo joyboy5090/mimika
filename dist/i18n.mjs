@@ -642,6 +642,58 @@ export const translations = {
   "Niqob bosh va soch qismini qoplaydi; bosh harakatiga mos ergashadi.": {
     "ru": "Маска покрывает голову и волосы и следует за движениями головы.",
     "en": "The mask covers your head and hair and follows your head movements."
+  },
+  "3D dubulg‘a": {
+    "ru": "3D-шлем",
+    "en": "3D helmet"
+  },
+  "3D ko‘rinishni aylantirish": {
+    "ru": "Поворот 3D-модели",
+    "en": "Rotate the 3D view"
+  },
+  "Orqa tomon": {
+    "ru": "Вид сзади",
+    "en": "Back"
+  },
+  "Old tomon": {
+    "ru": "Вид спереди",
+    "en": "Front"
+  },
+  "Avtomatik aylantirish": {
+    "ru": "Автоматическое вращение",
+    "en": "Auto rotate"
+  },
+  "GLB modelni yuklab olish": {
+    "ru": "Скачать модель GLB",
+    "en": "Download GLB model"
+  },
+  "Avtomatik": {
+    "ru": "Автоматически",
+    "en": "Automatic"
+  },
+  "3D model tayyor · bosh to‘liq o‘ralgan": {
+    "ru": "3D-модель готова · голова полностью закрыта",
+    "en": "3D model ready · full head coverage"
+  },
+  "3D ochilmadi · 2D niqob ishlayapti": {
+    "ru": "3D недоступно · используется 2D-маска",
+    "en": "3D unavailable · using the 2D mask"
+  },
+  "3D model yuklanmoqda…": {
+    "ru": "Загрузка 3D-модели…",
+    "en": "Loading 3D model…"
+  },
+  "Boshni yon tomonga sekin buring. Yuz aniqlanib turganda 3D kuzatuv ishlaydi.": {
+    "ru": "Медленно поверните голову в сторону. 3D-отслеживание работает, пока лицо распознаётся.",
+    "en": "Slowly turn your head sideways. 3D tracking works while your face is detected."
+  },
+  "Kamerasiz 360° ko‘ring. Slayder bilan yon va orqa qismini tekshiring.": {
+    "ru": "Просмотр на 360° без камеры. Посмотрите модель сбоку и сзади с помощью ползунка.",
+    "en": "Explore 360° without a camera. Use the slider to inspect the sides and back."
+  },
+  "Haqiqiy 3D dubulg‘a: yon, quloq va orqa qismlari yopiq. Bosh burilishiga mos aylanadi.": {
+    "ru": "Настоящий 3D-шлем: закрыты бока, уши и затылок. Вращается вместе с головой.",
+    "en": "A true 3D helmet covers the sides, ears and back of your head. It follows your head rotation."
   }
 };
 export const languages=['uz','ru','en'];

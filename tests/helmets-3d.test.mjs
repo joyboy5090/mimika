@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {headRotationBasis,trackedHelmetFit} from '../dist/head-pose.mjs';
+
+const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
+const yaw=angle=>{const c=Math.cos(angle),s=Math.sin(angle);return[c,0,-s,0,0,1,0,0,s,0,c,0,0,0,-50,1];};
+test('3D tracking reads full yaw and mirrors it without clipping at 2D expression limits',()=>{
+  for(const angle of [-1.4,-.75,0,.75,1.4])for(const mirror of [false,true]){
+    const basis=headRotationBasis(null,{matrix:yaw(angle),mirror});
+    assert.ok(Math.abs(Math.atan2(basis[6],basis[8])-(mirror?-angle:angle))<1e-8);
+    const columns=[basis.slice(0,3),basis.slice(3,6),basis.slice(6,9)];
+    for(const col of columns)assert.ok(Math.abs(dot(col,col)-1)<1e-8);
+    assert.ok(Math.abs(dot(columns[0],columns[1]))<1e-8);
+  }
+});
+test('pose matrices accept row-major sources and discard camera translation and scale',()=>{
+  const matrix=yaw(.9);for(const i of [0,1,2,4,5,6,8,9,10])matrix[i]*=2;
+  const transposed=matrix.map((_,i)=>matrix[(i%4)*4+Math.floor(i/4)]);
+  assert.deepEqual(headRotationBasis(null,{matrix,mirror:false}),headRotationBasis(null,{matrix:transposed,mirror:false}));
+});
+test('landmark fallback and depth-aware fitting work when optional matrices are missing',()=>{
+  const p=Array.from({length:478},()=>({x:.5,y:.5,z:0}));
+  p[33]={x:.35,y:.4,z:0};p[133]={x:.43,y:.4,z:0};p[263]={x:.65,y:.4,z:0};p[362]={x:.57,y:.4,z:0};p[10]={x:.5,y:.2,z:.04};p[152]={x:.5,y:.8,z:.04};
+  const basis=headRotationBasis(p,{mirror:false});assert.deepEqual(basis,[1,0,0,0,1,0,0,0,1]);
+  const fit=trackedHelmetFit(p,p=>({x:p.x*800,y:p.y*600}));assert.equal(fit.x,400);assert.equal(fit.y,240);assert.ok(Math.abs(fit.scale-360/1.9)<1e-8);
+  assert.equal(headRotationBasis(null),null);assert.equal(trackedHelmetFit(null,p=>p),null);
+});
+
+function parseGLB(bytes){
+  assert.equal(bytes.readUInt32LE(0),0x46546c67);assert.equal(bytes.readUInt32LE(4),2);assert.equal(bytes.readUInt32LE(8),bytes.length);
+  const length=bytes.readUInt32LE(12);assert.equal(bytes.readUInt32LE(16),0x4e4f534a);
+  const doc=JSON.parse(bytes.toString('utf8',20,20+length));const binStart=20+length;assert.equal(bytes.readUInt32LE(binStart+4),0x004e4942);
+  const bin=bytes.subarray(binStart+8);
+  const accessor=index=>{const a=doc.accessors[index],v=doc.bufferViews[a.bufferView],size={SCALAR:1,VEC2:2,VEC3:3}[a.type],data=[];for(let i=0;i<a.count;i++){const row=[];for(let j=0;j<size;j++){const off=(v.byteOffset||0)+(a.byteOffset||0)+(i*size+j)*4;row.push(a.componentType===5126?bin.readFloatLE(off):bin.readUInt32LE(off));}data.push(size===1?row[0]:row);}return data;};
+  return {doc,bin,accessor};
+}
+for(const id of ['spiderman','ironman'])test(id+' GLB contains a closed 3D skull, embedded texture and sealed lenses',async()=>{
+  const bytes=await readFile(new URL('../dist/assets/3d/'+id+'-helmet.glb',import.meta.url));assert.ok(bytes.length<3_000_000);
+  const {doc,bin,accessor}=parseGLB(bytes);assert.equal(doc.buffers[0].byteLength,bin.length);assert.equal(doc.extras.closedHead,true);
+  assert.ok(doc.images.every(image=>Number.isInteger(image.bufferView)&&image.mimeType==='image/png'));
+  const shell=doc.meshes.find(mesh=>mesh.name==='Watertight full head shell').primitives[0];
+  const p=accessor(shell.attributes.POSITION),normals=accessor(shell.attributes.NORMAL),indices=accessor(shell.indices);
+  assert.ok(Math.min(...p.map(v=>v[2]))<-1.1);assert.ok(Math.max(...p.map(v=>v[2]))>.99);assert.ok(Math.max(...p.map(v=>v[0]))>.95);
+  for(const normal of normals)assert.ok(Math.abs(Math.hypot(...normal)-1)<1e-5);
+  for(const material of doc.materials)assert.equal(material.alphaMode,'OPAQUE');
+  assert.equal(doc.meshes.filter(m=>m.name.includes('opaque lens')).length,2);
+  // UV seams may duplicate vertices; weld positions before counting shell edges.
+  const keys=p.map(v=>v.map(n=>Math.round(n*1e5)).join(',')),vertices=new Map();for(const key of keys)if(!vertices.has(key))vertices.set(key,vertices.size);
+  const edges=new Map();
+  for(let i=0;i<indices.length;i+=3){const face=indices.slice(i,i+3).map(index=>vertices.get(keys[index]));assert.equal(new Set(face).size,3);for(const [a,b] of [[face[0],face[1]],[face[1],face[2]],[face[2],face[0]]]){const key=a<b?a+':'+b:b+':'+a;edges.set(key,(edges.get(key)||0)+1);}}
+  for(const count of edges.values())assert.equal(count,2,'the head shell must have no open edges');
+  if(id==='ironman')assert.equal(doc.meshes.filter(m=>m.name.includes('sealed ear guard')).length,2);
+  assert.ok(doc.meshes.some(m=>/Rear/.test(m.name)),'back of head must have authored geometry details');
+});

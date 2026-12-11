@@ -1,5 +1,13 @@
 # Mimika
 
+## 3D dubulg‘alar
+
+AR filtr rejimida Spider-Man va Iron Man haqiqiy, yopiq GLB bosh modellaridan foydalanadi. Boshning oldi, chakkalar, quloqlar atrofi va ensa geometriyasi bor. Ko‘z va og‘iz linzalari shaffofmas. Kamera o‘chiq paytda 360° demo, qo‘lda aylantirish va GLB yuklab olish ishlaydi. Kamera yoqilganda MediaPipe 4×4 bosh aylanish matritsasi modelga qo‘llanadi; oyna holati ham hisobga olinadi. WebGL yoki model yuklash ishlamasa avvalgi 2D filtr qoladi. Bosh butunlay orqaga burilib yuz ko‘rinmasa kuzatuv yo‘qoladi va niqob yashiriladi; ensani mustaqil kuzatish qo‘shilmagan.
+
+Bu dastlabki protsedurali modellar: old teksturalar foydalanuvchi bergan niqob rasmlaridan, yon/ensa geometriyasi va zirh detallari kod orqali yaratilgan. Kino darajasidagi haykal yoki tayyor tashqi 3D model ishlatilmagan. Qayta yaratish: Pillow o‘rnatilgan Python bilan `npm run models`. `npm run build` Three.js 0.187.0 va kerakli GLTFLoader modullarini mahalliy vendor papkaga tayyorlaydi; MIT litsenziyasi ham saqlanadi. GLB fayllar `dist/assets/3d` ichida. API kaliti kerak emas.
+
+Tekshiruvlar: yopiq to‘r qirralari, geometriya hajmi, linzalar shaffofmasligi, ±80° bosh aylanishi, oyna akslantirishi va matritsa masshtabini ajratish Node testlarida tekshiriladi. Brauzerdagi namunaviy yuz sinovi 22 tekshiruvdan o‘tdi: old/yon/ensa sirtlari, ikkala oyna holati va haqiqiy ko‘z/og‘iz yopilishi. Jonli kamerada turli soch shakllari va keskin profil holatlari foydalanuvchi qurilmasida qo‘shimcha sozlash talab qilishi mumkin.
+
 Jonli yuz effektlari: uchta tanlanadigan rejim, 11 avatar, 11 AR filtr va 5 emotsiya qahramoni. MediaPipe Face Landmarker yuz, bosh va mimikani kuzatadi; Canvas 2D original qahramonlarni chizadi. Emotsiya nomlari vizual obrazlar, ichki ruhiy holat tahlili emas.
 
 ## Ishga tushirish

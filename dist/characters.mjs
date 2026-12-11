@@ -1,8 +1,9 @@
+import {draw3DHelmet,has3DModel} from './helmets-3d.mjs';
 import {drawSuppliedAvatar,drawSuppliedThumbnail,drawSuppliedPreview} from './supplied-art.mjs';
 import {clamp,coverGeometry} from './face-core.mjs';
-import {heroes,heroById,drawHeroMask,drawHeroBadge} from './superheroes.mjs?v=mask-shape-2';
-import {drawFittedMask} from './mask-mesh.mjs?v=mask-shape-2';
-import {drawComicAvatar,drawComicThumbnail} from './comic-art.mjs?v=mask-shape-2';
+import {heroes,heroById,drawHeroMask,drawHeroBadge} from './superheroes.mjs?v=helmets-3d-1';
+import {drawFittedMask} from './mask-mesh.mjs?v=helmets-3d-1';
+import {drawComicAvatar,drawComicThumbnail} from './comic-art.mjs?v=helmets-3d-1';
 export const collections={
   avatar:[{id:'fox',name:'Tulki',color:'#e7a273',description:'Qiziquvchan do‘st: tabassum, ko‘z qisish va bosh harakatingizni takrorlaydi.'},{id:'cat',name:'Mushuk',color:'#c8b2ee',description:'Mayin quloqlar, sho‘x tabassum. Mimikangiz bilan jonlanadi.'},{id:'robot',name:'Robot',color:'#a5d5d6',description:'Raqamli do‘stingiz ham kuladi, hayron qoladi va ko‘z qisadi.'},{id:'cloud',name:'Bulut',color:'#e9e0f7',description:'Yengil va yumshoq. Yuz ifodalaringizni takrorlaydigan kichik bulut.'}],
   filter:[{id:'cat',name:'Mushukcha',color:'#d8b1c9',description:'Yuzingizga mos quloqlar, burun va mo‘ylovlar. Boshingiz bilan birga harakatlanadi.'},{id:'glasses',name:'Yulduz ko‘zoynak',color:'#dec183',description:'Ko‘zlaringizga yopishadigan yulduzli ko‘zoynak. Tabassum bilan yaltiraydi.'},{id:'crown',name:'Gulchambar',color:'#b6ce92',description:'Peshonangiz ustida bahor. Bosh burilishiga mos gullar.'},{id:'alien',name:'Kosmik mehmon',color:'#a8d6b8',description:'Antenna, yaltiragan yonoqlar va kichik kosmik do‘st kayfiyati.'}],
@@ -73,13 +74,15 @@ export function drawAvatar(g,w,h,id,e,time=0,mini=false){
   if(id==='sadness'){g.fillStyle='#74bce7';g.beginPath();g.moveTo(-78,20);g.quadraticCurveTo(-97,48,-78,56);g.quadraticCurveTo(-59,48,-78,20);g.fill();}
   g.restore();g.restore();
 }
-export function drawFilter(g,w,h,id,e,landmarks,video,mirror,time){
+export function drawFilter(g,w,h,id,e,landmarks,video,mirror,time,matrix,previewYaw){
+  if(!video&&has3DModel(id)&&draw3DHelmet(g,w,h,id,{time,previewYaw}))return;
   if(!video&&(drawSuppliedPreview(g,w,h,id,e,time)||drawComicAvatar(g,w,h,id,e,time,false)))return;
   let point;
   const sourceWidth=video?.videoWidth||video?.naturalWidth,sourceHeight=video?.videoHeight||video?.naturalHeight;
   if(sourceWidth){const crop=coverGeometry(sourceWidth,sourceHeight,w,h,mirror);g.save();if(mirror){g.translate(w,0);g.scale(-1,1);}g.drawImage(video,crop.x,crop.y,crop.width,crop.height);g.restore();point=crop.point;}
   else{drawAvatar(g,w,h,'human',e,time);const pts={10:{x:.5,y:.32},152:{x:.5,y:.74},234:{x:.32,y:.51},454:{x:.68,y:.51},33:{x:.43,y:.49},263:{x:.57,y:.49},1:{x:.5,y:.56},4:{x:.5,y:.56}};landmarks=pts;point=p=>({x:p.x*w,y:p.y*h});}
   if(!landmarks)return;
+  if(has3DModel(id)&&draw3DHelmet(g,w,h,id,{landmarks,point,matrix,mirror,time,aspect:sourceWidth/sourceHeight}))return;
   const left=point(landmarks[234]),right=point(landmarks[454]),forehead=point(landmarks[10]),nose=point(landmarks[1]);
   const faceWidth=Math.hypot(right.x-left.x,right.y-left.y);const angle=e.roll;
   if(heroById[id]){
@@ -109,9 +112,9 @@ export function drawFilter(g,w,h,id,e,landmarks,video,mirror,time){
   }
   if(e.smile>.35){for(const sign of [-1,1])star(g,nose.x+sign*faceWidth*.65,nose.y+Math.sin(time/400)*faceWidth*.1,faceWidth*.035,'#f6dfab',4);}
 }
-export function drawScene(g,w,h,{mode,character,expression,time,background='violet',landmarks,video,mirror=true}){
+export function drawScene(g,w,h,{mode,character,expression,time,background='violet',landmarks,video,mirror=true,matrix,previewYaw}){
   backdrop(g,w,h,background,time);
-  if(mode==='filter')drawFilter(g,w,h,character,expression,landmarks,video,mirror,time);
+  if(mode==='filter')drawFilter(g,w,h,character,expression,landmarks,video,mirror,time,matrix,previewYaw);
   else drawAvatar(g,w,h,character,expression,time);
 }
-export function drawThumbnail(canvas,id,mode){const g=canvas.getContext('2d');g.clearRect(0,0,canvas.width,canvas.height);if(drawSuppliedThumbnail(g,canvas.width,canvas.height,id,mode)||drawComicThumbnail(g,canvas.width,canvas.height,id))return;const e={smile:.45,jaw:.04,blinkLeft:0,blinkRight:0,browUp:.1,browDown:0,wide:0,pucker:0,roll:0,yaw:0,pitch:0,frown:0};if(mode==='filter'){g.save();drawFilter(g,canvas.width,canvas.height,id,e,null,null,true,0);g.restore();}else drawAvatar(g,canvas.width,canvas.height,id,e,0,true);}
+export function drawThumbnail(canvas,id,mode){const g=canvas.getContext('2d');g.clearRect(0,0,canvas.width,canvas.height);if(mode==='filter'&&has3DModel(id)&&draw3DHelmet(g,canvas.width,canvas.height,id,{thumbnail:true,previewYaw:-.28}))return;if(drawSuppliedThumbnail(g,canvas.width,canvas.height,id,mode)||drawComicThumbnail(g,canvas.width,canvas.height,id))return;const e={smile:.45,jaw:.04,blinkLeft:0,blinkRight:0,browUp:.1,browDown:0,wide:0,pucker:0,roll:0,yaw:0,pitch:0,frown:0};if(mode==='filter'){g.save();drawFilter(g,canvas.width,canvas.height,id,e,null,null,true,0);g.restore();}else drawAvatar(g,canvas.width,canvas.height,id,e,0,true);}
