@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "node server.cjs",
-    "check": "node --check dist/app.mjs && node --check dist/characters.mjs && node --check dist/face-core.mjs && node --check dist/superheroes.mjs && node --check dist/mask-mesh.mjs && node --check dist/comic-art.mjs && node --check dist/i18n.mjs && node --check dist/supplied-art.mjs && node --check dist/art-geometry.mjs",
+    "check": "node --check dist/app.mjs && node --check dist/characters.mjs && node --check dist/face-core.mjs && node --check dist/superheroes.mjs && node --check dist/mask-mesh.mjs && node --check dist/comic-art.mjs && node --check dist/i18n.mjs && node --check dist/supplied-art.mjs && node --check dist/art-geometry.mjs && node --check dist/full-head-mask.mjs",
     "test": "node --test tests/*.test.mjs",
     "build": "node scripts/prepare-assets.cjs"
   },

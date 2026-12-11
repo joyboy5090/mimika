@@ -1,8 +1,9 @@
+import {isClosedMask} from './full-head-mask.mjs';
 import {onSuppliedReady,preloadSuppliedArt,suppliedArt} from './supplied-art.mjs';
 import {t,getLanguage,setLanguage,bindStaticTranslations} from './i18n.mjs';
 import {neutral,extractExpression,smooth,demoExpression,EmotionLatch} from './face-core.mjs';
-import {collections,drawScene,drawThumbnail} from './characters.mjs?v=supplied-1';
-import {onComicReady,comicRegions} from './comic-art.mjs?v=supplied-1';
+import {collections,drawScene,drawThumbnail} from './characters.mjs?v=head-cover-1';
+import {onComicReady,comicRegions} from './comic-art.mjs?v=head-cover-1';
 const $=id=>document.getElementById(id), canvas=$('scene'), g=canvas.getContext('2d'), video=$('video');
 const selected={avatar:'spiderman',filter:'spiderman',emotion:'joy'};
 let mode='avatar',background='violet',status='demo',stream=null,detector=null,modelPromise=null,request=0,lastFrame=-1,lastDetect=0,lastTime=performance.now(),lastSeen=0,lastUi=0,trackedFrames=0,fpsStart=0,framesPerSecond=0,landmarks=null,expression=neutral(),target=neutral(),toastTimer;
@@ -115,6 +116,7 @@ preloadSuppliedArt();
 onComicReady(()=>{document.querySelectorAll('[data-character]').forEach(button=>{drawThumbnail(button.querySelector('canvas'),button.dataset.character,mode);});});
 
 function characterDescription(character){
+ if(mode==='filter'&&(suppliedArt[character.id]||character.id==='ironman_neon'))return t(isClosedMask(character.id)?'Yopiq niqob bosh va soch qismini qoplaydi. Haqiqiy ko‘z va og‘iz ko‘rsatilmaydi.':'Niqob bosh va soch qismini qoplaydi; bosh harakatiga mos ergashadi.');
  if(mode==='filter'&&character.suit)return t('{name} niqobi yuzingizga mos joylashib, bosh va ko‘z harakatiga ergashadi.',{name:t(character.name)});
  return t(character.description);
 }

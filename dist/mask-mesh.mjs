@@ -1,6 +1,7 @@
+import {drawFullHeadMask,isClosedMask} from './full-head-mask.mjs';
 import {drawSuppliedAccessories,suppliedArt,loadSuppliedImage} from './supplied-art.mjs';
 import {canonicalPoints,triangles} from './face-topology.mjs';
-import {drawComicTexture,comicRevision,comicReady} from './comic-art.mjs?v=supplied-1';
+import {drawComicTexture,comicRevision,comicReady} from './comic-art.mjs?v=head-cover-1';
 const SIZE=512,xy=index=>canonicalPoints[index].map(value=>value*SIZE);
 export const eyeLoops=[[33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246],[263,249,390,373,374,380,381,382,362,398,384,385,386,387,388,466]];
 export const mouthLoop=[78,95,88,178,87,14,317,402,318,324,308,415,310,311,312,13,82,81,80,191];
@@ -41,10 +42,12 @@ function textureFor(id){
   if(id!=='superman'&&!comic){
     for(const loop of eyeLoops){outlineFeature(g,loop,id==='ironman'?'#6f513e':'#202433',27);outlineFeature(g,loop,id==='ironman'?'#c5f3ff':'#f4ecd5',16);outlineFeature(g,loop,'#33293c',3);}
   }
-  // The wearer's real eyes and mouth stay visible and move with their own landmarks.
-  g.globalCompositeOperation='destination-out';
-  for(const loop of eyeLoops){path(g,loop);g.fill();g.lineWidth=3;g.stroke();}
-  path(g,mouthLoop);g.fill();g.lineWidth=2;g.stroke();g.globalCompositeOperation='source-over';
+  // Closed helmets retain their own opaque eyes and mouth.
+  if(!isClosedMask(id)){
+    g.globalCompositeOperation='destination-out';
+    for(const loop of eyeLoops){path(g,loop);g.fill();g.lineWidth=3;g.stroke();}
+    path(g,mouthLoop);g.fill();g.lineWidth=2;g.stroke();g.globalCompositeOperation='source-over';
+  }
   return canvas;
 }
 function shader(gl,type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error('Mask shader compilation failed');return s;}
@@ -55,7 +58,7 @@ class FaceMeshRenderer{
     if(!gl)throw Error('WebGL unavailable');
     const program=this.program=gl.createProgram();
     gl.attachShader(program,shader(gl,gl.VERTEX_SHADER,'attribute vec3 position;attribute vec2 uv;attribute float shade;varying vec2 tex;varying float lighting;void main(){gl_Position=vec4(position,1.0);tex=uv;lighting=shade;}'));
-    gl.attachShader(program,shader(gl,gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D mask;varying vec2 tex;varying float lighting;void main(){vec4 c=texture2D(mask,tex);if(c.a<0.01)discard;float a=c.a*0.94;gl_FragColor=vec4(c.rgb*lighting*a,a);}'));
+    gl.attachShader(program,shader(gl,gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D mask;varying vec2 tex;varying float lighting;void main(){vec4 c=texture2D(mask,tex);if(c.a<0.01)discard;float a=c.a;gl_FragColor=vec4(c.rgb*lighting*a,a);}'));
     gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Mask shader linking failed');gl.useProgram(program);
     this.position=gl.createBuffer();this.shade=gl.createBuffer();
     this.bindAttribute(this.position,'position',3);
@@ -92,13 +95,14 @@ export function drawFittedMask(g,w,h,id,landmarks,point){
   // Thumbnail/demo anchors are a small keyed object, not a tracked face mesh.
   if(!landmarks||!Number.isInteger(landmarks.length)||landmarks.length<468)return false;
   for(let i=0;i<468;i++){const p=landmarks[i];if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))return false;}
+  if(drawFullHeadMask(g,id,landmarks,point))return true;
   if(!failed){try{renderer??=new FaceMeshRenderer();const image=renderer.draw(id,landmarks,point,w,h);if(image){g.drawImage(image,0,0);drawAccessories(g,id,landmarks,point);return true;}}catch{failed=true;}}
   // Geometry-based fallback still follows the actual face contour and eye positions.
   const face=faceLoop.map(index=>point(landmarks[index]));
   g.save();g.beginPath();face.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();
-  for(const loop of [...eyeLoops,mouthLoop]){loop.forEach((index,i)=>{const p=point(landmarks[index]);i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y);});g.closePath();}g.clip('evenodd');
+  for(const loop of (isClosedMask(id)?[]:[...eyeLoops,mouthLoop])){loop.forEach((index,i)=>{const p=point(landmarks[index]);i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y);});g.closePath();}g.clip('evenodd');
   const minX=Math.min(...face.map(p=>p.x)),maxX=Math.max(...face.map(p=>p.x)),minY=Math.min(...face.map(p=>p.y)),maxY=Math.max(...face.map(p=>p.y));
-  g.globalAlpha=.8;g.drawImage(textureFor(id),minX,minY,maxX-minX,maxY-minY);g.restore();
+  g.globalAlpha=1;g.drawImage(textureFor(id),minX,minY,maxX-minX,maxY-minY);g.restore();
   drawAccessories(g,id,landmarks,point);return true;
 }
 function drawAccessories(g,id,landmarks,point){

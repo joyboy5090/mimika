@@ -634,6 +634,14 @@ export const translations = {
   "Komiksdagi ikkinchi oltin-ko‘k zirh varianti. Yorqin detallar va metall soyalar.": {
     "ru": "Золотисто-синий вариант брони из комиксов с яркими деталями и металлическими тенями.",
     "en": "A gold-and-blue comic armor variant with bright details and metallic shading."
+  },
+  "Yopiq niqob bosh va soch qismini qoplaydi. Haqiqiy ko‘z va og‘iz ko‘rsatilmaydi.": {
+    "ru": "Закрытый шлем покрывает голову и волосы. Настоящие глаза и рот не видны.",
+    "en": "A closed mask covers your head and hair. Your real eyes and mouth stay hidden."
+  },
+  "Niqob bosh va soch qismini qoplaydi; bosh harakatiga mos ergashadi.": {
+    "ru": "Маска покрывает голову и волосы и следует за движениями головы.",
+    "en": "The mask covers your head and hair and follows your head movements."
   }
 };
 export const languages=['uz','ru','en'];
