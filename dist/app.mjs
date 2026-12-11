@@ -1,9 +1,9 @@
-import {isClosedMask} from './full-head-mask.mjs';
+import {isClosedMask} from './full-head-mask.mjs?v=mask-shape-2';
 import {onSuppliedReady,preloadSuppliedArt,suppliedArt} from './supplied-art.mjs';
 import {t,getLanguage,setLanguage,bindStaticTranslations} from './i18n.mjs';
 import {neutral,extractExpression,smooth,demoExpression,EmotionLatch} from './face-core.mjs';
-import {collections,drawScene,drawThumbnail} from './characters.mjs?v=head-cover-1';
-import {onComicReady,comicRegions} from './comic-art.mjs?v=head-cover-1';
+import {collections,drawScene,drawThumbnail} from './characters.mjs?v=mask-shape-2';
+import {onComicReady,comicRegions} from './comic-art.mjs?v=mask-shape-2';
 const $=id=>document.getElementById(id), canvas=$('scene'), g=canvas.getContext('2d'), video=$('video');
 const selected={avatar:'spiderman',filter:'spiderman',emotion:'joy'};
 let mode='avatar',background='violet',status='demo',stream=null,detector=null,modelPromise=null,request=0,lastFrame=-1,lastDetect=0,lastTime=performance.now(),lastSeen=0,lastUi=0,trackedFrames=0,fpsStart=0,framesPerSecond=0,landmarks=null,expression=neutral(),target=neutral(),toastTimer;
