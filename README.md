@@ -1,5 +1,9 @@
 # Mimika
 
+## GitHub Pages
+
+GitHub Pages uchun `.github/workflows/pages.yml` tayyor `dist` papkasini nashr qiladi. Repozitoriydagi Settings → Pages → Source qiymati **GitHub Actions** bo‘lishi kerak. `main` tarmog‘iga push yoki Actions bo‘limidagi qo‘lda ishga tushirish nashrni boshlaydi. Manzil: https://joyboy5090.github.io/mimika/. Alohida Node.js server kerak emas; kameraga HTTPS va brauzer ruxsati kerak. Private repozitoriyda Pages uchun GitHub hisobining mos tarifi talab qilinadi.
+
 ## 3D dubulg‘alar
 
 AR filtr rejimida Spider-Man va Iron Man haqiqiy, yopiq GLB bosh modellaridan foydalanadi. Boshning oldi, chakkalar, quloqlar atrofi va ensa geometriyasi bor. Ko‘z va og‘iz linzalari shaffofmas. Kamera o‘chiq paytda 360° demo, qo‘lda aylantirish va GLB yuklab olish ishlaydi. Kamera yoqilganda MediaPipe 4×4 bosh aylanish matritsasi modelga qo‘llanadi; oyna holati ham hisobga olinadi. WebGL yoki model yuklash ishlamasa avvalgi 2D filtr qoladi. Bosh butunlay orqaga burilib yuz ko‘rinmasa kuzatuv yo‘qoladi va niqob yashiriladi; ensani mustaqil kuzatish qo‘shilmagan.
