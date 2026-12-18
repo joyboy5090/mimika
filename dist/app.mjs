@@ -1,10 +1,10 @@
-import {has3DModel,modelState,modelUrl,on3DReady,load3DModel,dispose3D} from './helmets-3d.mjs?v=captain-3d-1';
-import {isClosedMask} from './full-head-mask.mjs?v=captain-3d-1';
+import {has3DModel,modelState,modelUrl,on3DReady,load3DModel,dispose3D} from './helmets-3d.mjs?v=captain-fit-2';
+import {isClosedMask} from './full-head-mask.mjs?v=captain-fit-2';
 import {onSuppliedReady,preloadSuppliedArt,suppliedArt} from './supplied-art.mjs';
 import {t,getLanguage,setLanguage,bindStaticTranslations} from './i18n.mjs';
 import {neutral,extractExpression,smooth,demoExpression,EmotionLatch} from './face-core.mjs';
-import {collections,drawScene,drawThumbnail} from './characters.mjs?v=captain-3d-1';
-import {onComicReady,comicRegions} from './comic-art.mjs?v=captain-3d-1';
+import {collections,drawScene,drawThumbnail} from './characters.mjs?v=captain-fit-2';
+import {onComicReady,comicRegions} from './comic-art.mjs?v=captain-fit-2';
 const $=id=>document.getElementById(id), canvas=$('scene'), g=canvas.getContext('2d'), video=$('video');
 const selected={avatar:'spiderman',filter:'spiderman',emotion:'joy'};
 let mode='avatar',background='violet',status='demo',stream=null,detector=null,modelPromise=null,request=0,lastFrame=-1,lastDetect=0,lastTime=performance.now(),lastSeen=0,lastUi=0,trackedFrames=0,fpsStart=0,framesPerSecond=0,landmarks=null,expression=neutral(),target=neutral(),toastTimer;

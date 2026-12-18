@@ -27,6 +27,18 @@ test('landmark fallback and depth-aware fitting work when optional matrices are 
   assert.equal(headRotationBasis(null),null);assert.equal(trackedHelmetFit(null,p=>p),null);
 });
 
+test('Captain helmet socket spacing fits the eyes and remains stable through yaw',()=>{
+ const project=p=>({x:400+p.x*600,y:300-p.y*600});
+ for(const yaw of [0,.6,1.1]){
+  const p=Array.from({length:478},()=>({x:0,y:0,z:0}));
+  p[10]={x:0,y:.18,z:0};p[152]={x:0,y:-.32,z:0};
+  for(const [index,x] of [[33,-.155],[133,-.095],[263,.155],[362,.095]])p[index]={x:x*Math.cos(yaw),y:0,z:x*Math.sin(yaw)};
+  const fit=trackedHelmetFit(p,project,'captain');
+  assert.ok(Math.abs(fit.scale*.88-150)<1e-8);
+  assert.equal(fit.x,400);assert.equal(fit.y,300);
+ }
+});
+
 function parseGLB(bytes){
   assert.equal(bytes.readUInt32LE(0),0x46546c67);assert.equal(bytes.readUInt32LE(4),2);assert.equal(bytes.readUInt32LE(8),bytes.length);
   const length=bytes.readUInt32LE(12);assert.equal(bytes.readUInt32LE(16),0x4e4f534a);

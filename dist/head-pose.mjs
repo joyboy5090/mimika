@@ -24,12 +24,20 @@ export function headRotationBasis(landmarks,{matrix,mirror=true,aspect=4/3}={}){
   return basis;
 }
 
-export function trackedHelmetFit(landmarks,point){
+export function trackedHelmetFit(landmarks,point,id){
   if(!landmarks?.[152]||!landmarks?.[10]||!landmarks?.[362])return null;
   const f=point(landmarks[10]),c=point(landmarks[152]);
   const screenWidth=Math.abs(point({x:1,y:0}).x-point({x:0,y:0}).x);
   const height=Math.hypot(c.x-f.x,c.y-f.y,((landmarks[152].z||0)-(landmarks[10].z||0))*screenWidth);
   if(height<4)return null;
   const eyes=[33,133,263,362].map(i=>point(landmarks[i]));
-  return {x:eyes.reduce((sum,p)=>sum+p.x,0)/4,y:eyes.reduce((sum,p)=>sum+p.y,0)/4,scale:height/1.90};
+  let scale=height/1.90;
+  if(id==='captain'){
+    // Match the helmet's eye sockets to the user's eyes, including yaw depth.
+    const left={x:(eyes[0].x+eyes[1].x)/2,y:(eyes[0].y+eyes[1].y)/2,z:((landmarks[33].z||0)+(landmarks[133].z||0))/2};
+    const right={x:(eyes[2].x+eyes[3].x)/2,y:(eyes[2].y+eyes[3].y)/2,z:((landmarks[263].z||0)+(landmarks[362].z||0))/2};
+    const eyeSpan=Math.hypot(right.x-left.x,right.y-left.y,(right.z-left.z)*screenWidth);
+    scale=Math.max(height*.42,Math.min(height*.64,eyeSpan/.88));
+  }
+  return {x:eyes.reduce((sum,p)=>sum+p.x,0)/4,y:eyes.reduce((sum,p)=>sum+p.y,0)/4,scale};
 }

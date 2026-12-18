@@ -1,10 +1,10 @@
-import {headRotationBasis,trackedHelmetFit} from './head-pose.mjs';
+import {headRotationBasis,trackedHelmetFit} from './head-pose.mjs?v=captain-fit-2';
 import {eyeRedness,smoothEyeRedness} from './reactive-eyes.mjs';
 
 export const modelFiles={spiderman:'spiderman-meshy.glb',ironman:'ironman-helmet.glb',captain:'captain-america-meshy.glb'};
 export const has3DModel=id=>Object.hasOwn(modelFiles,id);
 export const modelUrl=id=>has3DModel(id)?new URL('./assets/3d/'+modelFiles[id]+(id==='spiderman'?'?v=glowing-eyes-3':''),import.meta.url).href:null;
-const models=new Map(),listeners=new Set();let bootPromise,THREE,Loader,renderer,scene,camera,active,renderFailure=false;
+const models=new Map(),listeners=new Set();let bootPromise,THREE,Loader,renderer,scene,camera,active,headOccluder,renderFailure=false;
 let currentQuaternion,lastRender=0,lastLiveId='';
 export const modelState=id=>renderFailure?'unavailable':models.get(id)?.state||'loading';
 export function on3DReady(callback){listeners.add(callback);return()=>listeners.delete(callback);}
@@ -58,6 +58,11 @@ function prepareRenderer(){
   renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true,premultipliedAlpha:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(1);renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
   scene=new THREE.Scene();camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,2000);camera.position.set(0,0,1000);
+  // Invisible depth-only head: the helmet's rear/interior must stay behind the face.
+  headOccluder=new THREE.Group();
+  const depthHead=new THREE.Mesh(new THREE.SphereGeometry(1,48,32),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:true}));
+  depthHead.scale.set(.78,1.15,.95);depthHead.position.set(0,-.05,-.25);depthHead.renderOrder=-1;
+  headOccluder.add(depthHead);headOccluder.visible=false;scene.add(headOccluder);
   scene.add(new THREE.HemisphereLight(0xdceaff,0x49334d,2.5));
   for(const [color,intensity,position] of [[0xfff2e3,3.1,[-3,5,7]],[0x9adfff,1.6,[4,1,3]],[0x99caff,2.8,[-3,2,-4]]]){const light=new THREE.DirectionalLight(color,intensity);light.position.set(...position);scene.add(light);}
   currentQuaternion=new THREE.Quaternion();
@@ -83,23 +88,26 @@ export function draw3DHelmet(g,w,h,id,{landmarks,point,matrix,mirror=true,aspect
     if(renderer.domElement.width!==rw||renderer.domElement.height!==rh)renderer.setSize(rw,rh,false);
     camera.left=-w/2;camera.right=w/2;camera.top=h/2;camera.bottom=-h/2;camera.updateProjectionMatrix();
     if(landmarks&&point){
-      const fit=trackedHelmetFit(landmarks,point),basis=headRotationBasis(landmarks,{matrix,mirror,aspect});if(!fit||!basis)return false;
+      const fit=trackedHelmetFit(landmarks,point,id),basis=headRotationBasis(landmarks,{matrix,mirror,aspect});if(!fit||!basis)return false;
       const rotation=new THREE.Matrix4().makeBasis(new THREE.Vector3(...basis.slice(0,3)),new THREE.Vector3(...basis.slice(3,6)),new THREE.Vector3(...basis.slice(6,9)));
       const target=new THREE.Quaternion().setFromRotationMatrix(rotation).normalize();
       if(lastLiveId!==id)currentQuaternion.copy(target);else currentQuaternion.slerp(target,1-Math.exp(-Math.min(100,Math.max(1,time-lastRender))/48));
       lastLiveId=id;lastRender=time;active.quaternion.copy(currentQuaternion);active.scale.setScalar(fit.scale);
-      const anchor=new THREE.Vector3(0,-.20,.99).multiplyScalar(fit.scale).applyQuaternion(currentQuaternion);
+      const anchor=new THREE.Vector3(0,id==='captain'?-.14:-.20,.99).multiplyScalar(fit.scale).applyQuaternion(currentQuaternion);
       active.position.set(fit.x-w/2-anchor.x,h/2-fit.y-anchor.y,-anchor.z);
     }else{
       const yaw=previewYaw??(thumbnail?-.28:time/4200);
       active.quaternion.setFromEuler(new THREE.Euler(thumbnail?.03:.06,yaw,0,'YXZ'));
       active.scale.setScalar(Math.min(w*.31,h*(thumbnail?.29:.27)));active.position.set(0,-h*(thumbnail?.01:.035),0);lastLiveId='';
     }
+    headOccluder.visible=id==='captain';
+    if(headOccluder.visible){headOccluder.position.copy(active.position);headOccluder.quaternion.copy(active.quaternion);headOccluder.scale.copy(active.scale);}
     renderer.render(scene,camera);g.drawImage(renderer.domElement,0,0,w,h);return true;
   }catch(error){renderFailure=true;console.warn('3D renderer unavailable:',error.message);notify();return false;}
 }
 
 export function dispose3D(){
   for(const entry of models.values())entry.object?.traverse(object=>{object.geometry?.dispose();if(object.material){for(const material of Array.isArray(object.material)?object.material:[object.material]){material.map?.dispose();material.dispose();}}});
+  headOccluder?.traverse(object=>{object.geometry?.dispose();object.material?.dispose();});headOccluder=null;
   renderer?.dispose();renderer=null;models.clear();
 }
