@@ -1,0 +1,11 @@
+Crimson Web Guardian
+Created by quvondiq5090 using Meshy 6 Lite, 18 December 2026.
+Generated asset license shown by Meshy: CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+https://www.meshy.ai/
+
+Adaptations for Mimika: normalized head coordinates, tagged eye-lens vertices,
+authored rear skull coverage, and expression-driven runtime red-eye shading.
+The runtime effect is not baked into the downloaded GLB file.
+Spider-Man character imagery comes from the reference supplied for this project;
+this attribution does not grant rights in third-party characters or trademarks.

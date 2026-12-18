@@ -1,6 +1,7 @@
 import {headRotationBasis,trackedHelmetFit} from './head-pose.mjs';
+import {eyeRedness,smoothEyeRedness} from './reactive-eyes.mjs';
 
-export const modelFiles={spiderman:'spiderman-helmet.glb',ironman:'ironman-helmet.glb'};
+export const modelFiles={spiderman:'spiderman-meshy.glb',ironman:'ironman-helmet.glb'};
 export const has3DModel=id=>Object.hasOwn(modelFiles,id);
 export const modelUrl=id=>has3DModel(id)?new URL('./assets/3d/'+modelFiles[id],import.meta.url).href:null;
 const models=new Map(),listeners=new Set();let bootPromise,THREE,Loader,renderer,scene,camera,active,renderFailure=false;
@@ -17,7 +18,23 @@ export function load3DModel(id){
   if(models.has(id))return models.get(id).promise;
   const entry={state:'loading',object:null,promise:null};models.set(id,entry);
   entry.promise=(async()=>{
-    try{await boot();const gltf=await new Loader().loadAsync(modelUrl(id));entry.object=gltf.scene;entry.state='ready';notify();return entry.object;}
+    try{await boot();const gltf=await new Loader().loadAsync(modelUrl(id));entry.object=gltf.scene;
+      entry.redness=0;entry.eyeTime=0;entry.eyeUniform={value:0};
+      entry.object.traverse(object=>{
+        if(!object.geometry?.getAttribute('_lens_weight'))return;
+        const material=object.material;material.metalness=.05;material.roughness=.68;
+        material.onBeforeCompile=shader=>{
+          shader.uniforms.mimikaRedness=entry.eyeUniform;
+          shader.vertexShader='attribute float _lens_weight; varying float vLensWeight;\n'+shader.vertexShader;
+          shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLensWeight = _lens_weight;');
+          shader.fragmentShader='uniform float mimikaRedness; varying float vLensWeight;\n'+shader.fragmentShader;
+          shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat lensMask = smoothstep(0.25, 0.8, vLensWeight);\nfloat lensRed = lensMask * mimikaRedness;\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.85, 0.003, 0.008), lensRed);');
+          shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(2.8, 0.008, 0.018) * lensRed;');
+          shader.fragmentShader=shader.fragmentShader.replace('#include <colorspace_fragment>','#include <colorspace_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0, 0.015, 0.035), lensRed * 0.96);');
+        };
+        material.customProgramCacheKey=()=> 'mimika-reactive-lenses-v1';
+      });
+      entry.state='ready';notify();return entry.object;}
     catch(error){entry.state='unavailable';console.warn('3D helmet unavailable:',id,error.message);notify();return null;}
   })();return entry.promise;
 }
@@ -34,12 +51,18 @@ function prepareRenderer(){
   renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();renderFailure=true;notify();});
 }
 
-export function draw3DHelmet(g,w,h,id,{landmarks,point,matrix,mirror=true,aspect=4/3,time=0,previewYaw,thumbnail=false}={}){
+export function draw3DHelmet(g,w,h,id,{landmarks,point,matrix,mirror=true,aspect=4/3,time=0,previewYaw,thumbnail=false,expression={}}={}){
   if(!has3DModel(id))return false;
   const entry=models.get(id);if(!entry){load3DModel(id);return false;}
   if(entry.state!=='ready'||renderFailure)return false;
   try{
     prepareRenderer();
+    if(thumbnail)entry.eyeUniform.value=0;
+    else{
+      const delta=entry.eyeTime?time-entry.eyeTime:33;entry.eyeTime=time;
+      entry.redness=smoothEyeRedness(entry.redness,eyeRedness(expression),delta);
+      entry.eyeUniform.value=entry.redness;
+    }
     if(active!==entry.object){if(active)scene.remove(active);active=entry.object;scene.add(active);lastLiveId='';}
     const ratio=Math.min(1,1024/Math.max(w,h));
     const rw=Math.round(w*ratio),rh=Math.round(h*ratio);

@@ -1,5 +1,5 @@
 export const clamp = (value, low=0, high=1) => Math.max(low, Math.min(high, value));
-export const neutral = () => ({smile:0,frown:0,jaw:0,blinkLeft:0,blinkRight:0,browUp:0,browDown:0,wide:0,pucker:0,roll:0,yaw:0,pitch:0});
+export const neutral = () => ({smile:0,frown:0,jaw:0,blinkLeft:0,blinkRight:0,browUp:0,browDown:0,squint:0,wide:0,pucker:0,roll:0,yaw:0,pitch:0});
 export function extractExpression(result, sensitivity=1, mirror=true) {
   if (!result?.faceLandmarks?.[0]?.length) return null;
   const landmarks=result.faceLandmarks[0], scores=Object.fromEntries((result.faceBlendshapes?.[0]?.categories||[]).map(c=>[c.categoryName,c.score]));
@@ -7,7 +7,7 @@ export function extractExpression(result, sensitivity=1, mirror=true) {
   const average=(a,b)=>(score(a)+score(b))/2;
   const left=landmarks[33], right=landmarks[263], nose=landmarks[1];
   const width=Math.max(.01,Math.abs(right.x-left.x));
-  return {smile:average('mouthSmileLeft','mouthSmileRight'),frown:average('mouthFrownLeft','mouthFrownRight'),jaw:score('jawOpen'),blinkLeft:score(mirror?'eyeBlinkRight':'eyeBlinkLeft'),blinkRight:score(mirror?'eyeBlinkLeft':'eyeBlinkRight'),browUp:score('browInnerUp'),browDown:average('browDownLeft','browDownRight'),wide:average('eyeWideLeft','eyeWideRight'),pucker:score('mouthPucker'),roll:Math.atan2(right.y-left.y,right.x-left.x)*(mirror?-1:1),yaw:clamp((nose.x-(left.x+right.x)/2)/width,-.55,.55)*(mirror?-1:1),pitch:clamp((nose.y-(left.y+right.y)/2)/width-.45,-.4,.4)};
+  return {smile:average('mouthSmileLeft','mouthSmileRight'),frown:average('mouthFrownLeft','mouthFrownRight'),jaw:score('jawOpen'),blinkLeft:score(mirror?'eyeBlinkRight':'eyeBlinkLeft'),blinkRight:score(mirror?'eyeBlinkLeft':'eyeBlinkRight'),browUp:score('browInnerUp'),browDown:average('browDownLeft','browDownRight'),squint:average('eyeSquintLeft','eyeSquintRight'),wide:average('eyeWideLeft','eyeWideRight'),pucker:score('mouthPucker'),roll:Math.atan2(right.y-left.y,right.x-left.x)*(mirror?-1:1),yaw:clamp((nose.x-(left.x+right.x)/2)/width,-.55,.55)*(mirror?-1:1),pitch:clamp((nose.y-(left.y+right.y)/2)/width-.45,-.4,.4)};
 }
 export function smooth(previous, next, deltaMs=33) {
   const alpha=1-Math.exp(-clamp(deltaMs,0,200)/65);

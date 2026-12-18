@@ -1,5 +1,7 @@
 # Mimika
 
+Spider-Man AR filtri endi foydalanuvchi Meshy 6 Lite bilan yaratgan Crimson Web Guardian modelidan foydalanadi. Yuz shakli va tekstura saqlangan; ochiq ensasiga mavjud yopiq bosh geometriyasi qo‘shilgan. `spiderman-meshy.glb` ichida ko‘z linzalari alohida `_LENS_WEIGHT` vertex atributi bilan belgilangan. Qosh chimirish + ko‘z qisish oq linzalarni asta qizartiradi, yuz bo‘shashganda oq rangga qaytaradi. Oddiy pirpirashning o‘zi effektni yoqmaydi. Bu kayfiyat tahlili emas. Kamerasiz “Qizil ko‘zlarni sinash” tugmasi bor. Effekt GLB ichiga pishirilmagan, brauzerdagi shader orqali ishlaydi. Meshy CC BY 4.0 manbasi `dist/assets/3d/meshy-attribution.txt` ichida. Asl Meshy GLB faylidan qayta tayyorlash: `python scripts/prepare-meshy-mask.py` (kirish fayli workspace’dagi `meshy-models/spiderman-meshy.glb`).
+
 ## GitHub Pages
 
 GitHub Pages uchun `.github/workflows/pages.yml` tayyor `dist` papkasini nashr qiladi. Repozitoriydagi Settings → Pages → Source qiymati **GitHub Actions** bo‘lishi kerak. `main` tarmog‘iga push yoki Actions bo‘limidagi qo‘lda ishga tushirish nashrni boshlaydi. Manzil: https://joyboy5090.github.io/mimika/. Alohida Node.js server kerak emas; kameraga HTTPS va brauzer ruxsati kerak. Private repozitoriyda Pages uchun GitHub hisobining mos tarifi talab qilinadi.

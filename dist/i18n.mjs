@@ -1,4 +1,8 @@
 export const translations = {
+  "Meshy 3D niqobi. Qosh chimirganda ko‘zlari qizaradi, yuz bo‘shashganda oq rangga qaytadi.": {"ru":"3D-маска Meshy. Нахмурьте брови — глаза покраснеют; расслабьте лицо — они снова станут белыми.","en":"Meshy 3D mask. Furrow your brows to turn the eyes red; relax your face to restore white lenses."},
+  "Qizil ko‘zlarni sinash": {"ru":"Проверить красные глаза","en":"Preview red eyes"},
+  "Oq ko‘zlarga qaytish": {"ru":"Вернуть белые глаза","en":"Restore white eyes"},
+  "Qosh chimirish va ko‘z qisish effekti. Haqiqiy kayfiyatni aniqlamaydi.": {"ru":"Эффект нахмуренных бровей и прищура. Не определяет настоящее настроение.","en":"Responds to brow furrowing and squinting. Does not determine your actual mood."},
   "Til": {
     "ru": "Язык",
     "en": "Language"
