@@ -20,24 +20,22 @@ export function load3DModel(id){
   entry.promise=(async()=>{
     try{await boot();const gltf=await new Loader().loadAsync(modelUrl(id));entry.object=gltf.scene;
       entry.redness=0;entry.eyeTime=0;entry.eyeUniform={value:0};entry.blinkUniform={value:new THREE.Vector2()};
-      const lensFrames=gltf.userData.lensFrames||[];
-      entry.eyeHeight={value:new THREE.Vector2(lensFrames[0]?.[4]||.28,lensFrames[1]?.[4]||.28)};
       entry.object.traverse(object=>{
         if(!object.geometry?.getAttribute('_lens_weight'))return;
         const material=object.material;material.metalness=.05;material.roughness=.68;
         material.onBeforeCompile=shader=>{
           shader.uniforms.mimikaRedness=entry.eyeUniform;
           shader.uniforms.mimikaBlink=entry.blinkUniform;
-          shader.uniforms.mimikaEyeHeight=entry.eyeHeight;
-          shader.vertexShader='attribute float _lens_weight; attribute float _blink_weight; attribute vec2 _lens_coord; uniform vec2 mimikaBlink; uniform vec2 mimikaEyeHeight; varying float vLensWeight; varying vec2 vLensCoord; varying float vLensSide;\n'+shader.vertexShader;
-          shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLensWeight = _lens_weight; vLensCoord = _lens_coord; vLensSide = position.x;\nfloat closing = position.x < 0.0 ? mimikaBlink.x : mimikaBlink.y;\nfloat eyeHeight = position.x < 0.0 ? mimikaEyeHeight.x : mimikaEyeHeight.y;\ntransformed.y -= clamp(_lens_coord.y, -1.0, 1.0) * eyeHeight * clamp(closing, 0.0, 1.0) * _blink_weight * 0.97;');
+          // Animate the aperture inside the lens; never move the shared face mesh.
+          shader.vertexShader='attribute float _lens_weight; attribute vec2 _lens_coord; varying float vLensWeight; varying vec2 vLensCoord; varying float vLensSide;\n'+shader.vertexShader;
+          shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLensWeight = _lens_weight; vLensCoord = _lens_coord; vLensSide = position.x;');
           shader.fragmentShader='uniform float mimikaRedness; uniform vec2 mimikaBlink; varying float vLensWeight; varying vec2 vLensCoord; varying float vLensSide;\n'+shader.fragmentShader;
           shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
 float lensMask = smoothstep(0.25, 0.8, vLensWeight);
 float blink = vLensSide < 0.0 ? mimikaBlink.x : mimikaBlink.y;
 float aperture = 1.0 - smoothstep(0.02, 0.95, blink);
 float lidMask = lensMask * max(smoothstep(aperture - 0.04, aperture + 0.03, abs(vLensCoord.y)), step(0.98, blink));
-float lensRed = lensMask * mimikaRedness;
+float lensRed = lensMask * mimikaRedness * (1.0 - step(0.98, blink));
 float radiusSquared = dot(vLensCoord, vLensCoord);
 float halo = exp(-radiusSquared * 18.0);
 float core = exp(-radiusSquared * 180.0);
@@ -47,7 +45,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.004, 0.005, 0.008), max(lensRed,
           shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance += redLens * lensRed * (1.0 - lidMask);');
           shader.fragmentShader=shader.fragmentShader.replace('#include <colorspace_fragment>','#include <colorspace_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, redLens, lensRed);\ngl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.004, 0.005, 0.008), lidMask);');
         };
-        material.customProgramCacheKey=()=> 'mimika-glowing-blink-lenses-v3';
+        material.customProgramCacheKey=()=> 'mimika-stable-lens-aperture-v4';
       });
       entry.state='ready';notify();return entry.object;}
     catch(error){entry.state='unavailable';console.warn('3D helmet unavailable:',id,error.message);notify();return null;}

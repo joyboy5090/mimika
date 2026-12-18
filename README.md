@@ -1,3 +1,5 @@
+Ko‘z yumish tuzatildi: umumiy yuz to‘ri deformatsiyasi olib tashlandi. Faqat linza ichidagi ochiq qism shader orqali qisqaradi; burun, yonoq, peshona va to‘r chiziqlari joyidan siljimaydi. Chap/o‘ng linza mustaqil ishlaydi, qizil nur yopilganda yashiriladi.
+
 # Mimika
 
 Qizil ko‘z rejimi: oq linzalar qoramtir tusga o‘tadi, har birining markazida kichik qizil nur va yumshoq yaltirash yonadi. `eyeBlinkLeft` va `eyeBlinkRight` har bir linzaning ochiq qismini alohida qisqartiradi; to‘liq yopilganda oq linza va qizil nur yashiriladi. `_LENS_COORD` atributi qiya ko‘z o‘qlariga mos, shuning uchun effekt bosh burilishi bilan birga aylanadi. Kamerasiz ikkala ko‘zni yopishni sinash tugmasi bor. Qo‘shimcha ensa geometriyasi kiritilmagan.
