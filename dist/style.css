@@ -14,3 +14,14 @@
 .character.supplied{background:linear-gradient(145deg,#f4eefb,#e8e4f4);overflow:hidden}.character.supplied canvas{width:100%;height:118px;object-fit:contain}.character.supplied.selected{background:#e9dcfa;border-color:#aa7cdf}.character.supplied:before{content:'✦';color:#b38b55}.character.supplied span{line-height:1.25;min-height:2.5em;display:flex;align-items:center;justify-content:center}
 
 .model-controls{background:linear-gradient(150deg,#f4effb,#fff)}.model-controls[hidden]{display:none}.model-controls #modelStatus{font-size:14px;color:#79628e;line-height:1.5;margin:12px 0 20px}.model-badge{font:600 12px monospace;background:#dfd0f1;color:#68448c;border-radius:6px;padding:5px 8px}.model-controls .toggle-row{padding:18px 0 8px}.model-hint{font-size:14px;line-height:1.6;color:#887b96}.model-download{display:block;text-align:center;padding:12px 14px;background:#e9ddf6;color:#6a4489;border:1px solid #ccb2e4;border-radius:10px;font-size:14px;text-decoration:none;line-height:1.4}.model-download:hover{background:#ded0ef}.character.model-3d:before{content:"3D";background:#522e78;color:#fff;font:bold 10px monospace;padding:4px;border-radius:4px;z-index:2}.model-controls input[type=range]{width:100%}.model-controls[data-state=unavailable] #modelStatus{color:#8f654f}
+
+/* Desktop workspace: keep the complete preview visible while settings scroll. */
+@media(min-width:761px){
+  .studio{height:calc(100vh - 32px);height:calc(100dvh - 32px);scroll-margin-top:16px}
+  .studio>.preview{position:sticky;top:16px;display:flex;flex-direction:column;max-height:100%;width:100%}
+  .studio>.preview .preview-top,.studio>.preview .preview-bottom{flex:0 0 auto}
+  .studio>.preview .stage{flex:1 1 auto;min-height:0}
+  .studio>.preview .stage>canvas{position:absolute;inset:0;object-fit:contain}
+  .studio>.panel{position:sticky;top:16px;max-height:100%;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#cab7dd transparent}
+  .studio>.panel:focus-visible{outline:2px solid #b39ae9;outline-offset:3px}
+}
