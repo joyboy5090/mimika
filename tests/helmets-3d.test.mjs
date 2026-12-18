@@ -54,14 +54,14 @@ for(const id of ['spiderman','ironman'])test(id+' GLB contains a closed 3D skull
   assert.ok(doc.meshes.some(m=>/Rear/.test(m.name)),'back of head must have authored geometry details');
 });
 
-test('Meshy production mask has lens-only weights and retained closed rear skull',async()=>{
+test('Meshy production mask keeps original geometry and lens-only weights without a rear shell',async()=>{
  const bytes=await readFile(new URL('../dist/assets/3d/spiderman-meshy.glb',import.meta.url));
- const {doc,accessor}=parseGLB(bytes);assert.equal(doc.extras.closedHead,true);assert.equal(doc.extras.reactiveLenses,true);
+ const {doc,accessor}=parseGLB(bytes);assert.equal(doc.extras.closedHead,false);assert.equal(doc.extras.reactiveLenses,true);
  const mesh=doc.meshes.find(m=>m.name.startsWith('Meshy Crimson'));
  const weights=accessor(mesh.primitives[0].attributes._LENS_WEIGHT);
  assert.ok(weights.filter(v=>v===1).length>2000);assert.ok(weights.filter(v=>v===1).length<weights.length*.05);
  const nodes=doc.scenes[0].nodes.map(i=>doc.nodes[i]);
- assert.ok(nodes.some(n=>doc.meshes[n.mesh]?.name==='Watertight full head shell'));
- assert.ok(nodes.some(n=>doc.meshes[n.mesh]?.name.startsWith('Rear')));
+ assert.equal(doc.meshes.length,1);assert.equal(nodes.length,1);
+ assert.ok(!doc.meshes.some(m=>/Rear|Watertight/.test(m.name)));
  for(const view of doc.bufferViews)assert.ok((view.byteOffset||0)+view.byteLength<=doc.buffers[0].byteLength);
 });

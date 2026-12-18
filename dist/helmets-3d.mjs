@@ -3,7 +3,7 @@ import {eyeRedness,smoothEyeRedness} from './reactive-eyes.mjs';
 
 export const modelFiles={spiderman:'spiderman-meshy.glb',ironman:'ironman-helmet.glb'};
 export const has3DModel=id=>Object.hasOwn(modelFiles,id);
-export const modelUrl=id=>has3DModel(id)?new URL('./assets/3d/'+modelFiles[id],import.meta.url).href:null;
+export const modelUrl=id=>has3DModel(id)?new URL('./assets/3d/'+modelFiles[id]+(id==='spiderman'?'?v=original-mask-2':''),import.meta.url).href:null;
 const models=new Map(),listeners=new Set();let bootPromise,THREE,Loader,renderer,scene,camera,active,renderFailure=false;
 let currentQuaternion,lastRender=0,lastLiveId='';
 export const modelState=id=>renderFailure?'unavailable':models.get(id)?.state||'loading';

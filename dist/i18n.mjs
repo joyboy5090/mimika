@@ -1,4 +1,5 @@
 export const translations = {
+  "3D model tayyor · Meshy niqobi": {"ru":"3D-модель готова · маска Meshy","en":"3D model ready · Meshy mask"},
   "Meshy 3D niqobi. Qosh chimirganda ko‘zlari qizaradi, yuz bo‘shashganda oq rangga qaytadi.": {"ru":"3D-маска Meshy. Нахмурьте брови — глаза покраснеют; расслабьте лицо — они снова станут белыми.","en":"Meshy 3D mask. Furrow your brows to turn the eyes red; relax your face to restore white lenses."},
   "Qizil ko‘zlarni sinash": {"ru":"Проверить красные глаза","en":"Preview red eyes"},
   "Oq ko‘zlarga qaytish": {"ru":"Вернуть белые глаза","en":"Restore white eyes"},
