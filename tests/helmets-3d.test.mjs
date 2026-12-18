@@ -59,6 +59,19 @@ test('Meshy production mask keeps original geometry and lens-only weights withou
  const {doc,accessor}=parseGLB(bytes);assert.equal(doc.extras.closedHead,false);assert.equal(doc.extras.reactiveLenses,true);
  const mesh=doc.meshes.find(m=>m.name.startsWith('Meshy Crimson'));
  const weights=accessor(mesh.primitives[0].attributes._LENS_WEIGHT);
+ const coords=accessor(mesh.primitives[0].attributes._LENS_COORD);
+ const blinkWeights=accessor(mesh.primitives[0].attributes._BLINK_WEIGHT);
+ assert.equal(blinkWeights.length,weights.length);
+ assert.ok(blinkWeights.every(w=>w>=0&&w<=1));
+ assert.ok(weights.every((w,i)=>!w||blinkWeights[i]===1));
+ assert.equal(doc.extras.lensFrames.length,2);
+ assert.equal(coords.length,weights.length);
+ assert.ok(coords.every(p=>p.every(Number.isFinite)));
+ for(const sign of [-1,1]){
+  const positions=accessor(mesh.primitives[0].attributes.POSITION);
+  const lens=coords.filter((_,i)=>weights[i]===1&&positions[i][0]*sign>0);
+  assert.ok(lens.some(p=>Math.abs(p[0])<.15&&Math.abs(p[1])<.15),'each lens has a centered glow region');
+ }
  assert.ok(weights.filter(v=>v===1).length>2000);assert.ok(weights.filter(v=>v===1).length<weights.length*.05);
  const nodes=doc.scenes[0].nodes.map(i=>doc.nodes[i]);
  assert.equal(doc.meshes.length,1);assert.equal(nodes.length,1);

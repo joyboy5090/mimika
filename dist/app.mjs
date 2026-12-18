@@ -1,16 +1,16 @@
-import {has3DModel,modelState,modelUrl,on3DReady,load3DModel,dispose3D} from './helmets-3d.mjs?v=meshy-eyes-2';
-import {isClosedMask} from './full-head-mask.mjs?v=meshy-eyes-2';
+import {has3DModel,modelState,modelUrl,on3DReady,load3DModel,dispose3D} from './helmets-3d.mjs?v=meshy-eyes-3';
+import {isClosedMask} from './full-head-mask.mjs?v=meshy-eyes-3';
 import {onSuppliedReady,preloadSuppliedArt,suppliedArt} from './supplied-art.mjs';
 import {t,getLanguage,setLanguage,bindStaticTranslations} from './i18n.mjs';
 import {neutral,extractExpression,smooth,demoExpression,EmotionLatch} from './face-core.mjs';
-import {collections,drawScene,drawThumbnail} from './characters.mjs?v=meshy-eyes-2';
-import {onComicReady,comicRegions} from './comic-art.mjs?v=meshy-eyes-2';
+import {collections,drawScene,drawThumbnail} from './characters.mjs?v=meshy-eyes-3';
+import {onComicReady,comicRegions} from './comic-art.mjs?v=meshy-eyes-3';
 const $=id=>document.getElementById(id), canvas=$('scene'), g=canvas.getContext('2d'), video=$('video');
 const selected={avatar:'spiderman',filter:'spiderman',emotion:'joy'};
 let mode='avatar',background='violet',status='demo',stream=null,detector=null,modelPromise=null,request=0,lastFrame=-1,lastDetect=0,lastTime=performance.now(),lastSeen=0,lastUi=0,trackedFrames=0,fpsStart=0,framesPerSecond=0,landmarks=null,expression=neutral(),target=neutral(),toastTimer;
 let latch=new EmotionLatch(),cameraState='demo';
 let displayedCharacter='',errorKey='',toastKey='',facialMatrix=null;
-let previewRedEyes=false;
+let previewRedEyes=false,previewBlink=false;
 const setText=(id,text)=>{const element=$(id);if(element.textContent!==text)element.textContent=text;};
 const expressionNames=()=>({joy:t('☺ Tabassum'),anger:t('♨ Qosh chimirish'),sadness:t('☂ Mayin ifoda'),surprise:t('✦ Hayrat ifodasi'),calm:t('◉ Tabiiy ifoda')});
 function toast(message){toastKey=message;$('toast').textContent=t(message);$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),4000);}
@@ -99,7 +99,9 @@ function loop(time){
   if(status==='demo')expression=demoExpression(time);
   else expression=smooth(expression,target,delta);
   if(status==='live')latch.update(expression,time);if(displayedCharacter!==activeCharacter())updateCharacterState();
-  const shownExpression=!stream&&mode==='filter'&&activeCharacter()==='spiderman'&&previewRedEyes?{...expression,browDown:1,squint:1,smile:0}:expression;
+  const previewEyes=!stream&&mode==='filter'&&activeCharacter()==='spiderman';
+  let shownExpression=previewEyes&&previewRedEyes?{...expression,browDown:1,squint:1,smile:0}:expression;
+  if(previewEyes&&previewBlink)shownExpression={...shownExpression,blinkLeft:1,blinkRight:1};
   drawScene(g,canvas.width,canvas.height,{mode,character:activeCharacter(),expression:shownExpression,time,background,landmarks,video:stream?video:null,mirror:$('mirror').checked,matrix:facialMatrix,previewYaw:$('autoRotate3D').checked?undefined:Number($('modelRotation').value)*Math.PI/180});
   if(time-lastUi>140){lastUi=time;updateUi();$('smileMeter').style.width=expression.smile*100+'%';$('blinkMeter').style.width=Math.max(expression.blinkLeft,expression.blinkRight)*100+'%';$('jawMeter').style.width=expression.jaw*100+'%';}
   requestAnimationFrame(loop);
@@ -132,6 +134,8 @@ function update3DControls(){
  setText('modelStatus',state==='ready'?t(id==='spiderman'?'3D model tayyor · Meshy niqobi':'3D model tayyor · bosh to‘liq o‘ralgan'):state==='unavailable'?t('3D ochilmadi · 2D niqob ishlayapti'):t('3D model yuklanmoqda…'));
  $('modelControls').dataset.state=state;$('modelRotation').disabled=live;$('autoRotate3D').disabled=live;
  $('eyeEffectControls').hidden=id!=='spiderman';$('testRedEyes').disabled=live;
+ $('testBlink').disabled=live;$('testBlink').setAttribute('aria-pressed',String(previewBlink));
+ setText('testBlink',t(previewBlink?'Ko‘zlarni ochish':'Ko‘z yumishni sinash'));
  $('testRedEyes').setAttribute('aria-pressed',String(previewRedEyes));
  setText('testRedEyes',t(previewRedEyes?'Oq ko‘zlarga qaytish':'Qizil ko‘zlarni sinash'));
  setText('modelRotationValue',$('autoRotate3D').checked?t('Avtomatik'):Number($('modelRotation').value)+'°');
@@ -140,6 +144,7 @@ function update3DControls(){
 }
 $('modelRotation').oninput=()=>{$('autoRotate3D').checked=false;update3DControls();};$('autoRotate3D').onchange=update3DControls;
 $('testRedEyes').onclick=()=>{previewRedEyes=!previewRedEyes;update3DControls();};
+$('testBlink').onclick=()=>{previewBlink=!previewBlink;update3DControls();};
 on3DReady(()=>{update3DControls();if(mode==='filter')document.querySelectorAll('[data-character]').forEach(button=>drawThumbnail(button.querySelector('canvas'),button.dataset.character,mode));});
 
 const translateStatic=bindStaticTranslations();

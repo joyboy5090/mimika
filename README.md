@@ -1,5 +1,7 @@
 # Mimika
 
+Qizil ko‘z rejimi: oq linzalar qoramtir tusga o‘tadi, har birining markazida kichik qizil nur va yumshoq yaltirash yonadi. `eyeBlinkLeft` va `eyeBlinkRight` har bir linzaning ochiq qismini alohida qisqartiradi; to‘liq yopilganda oq linza va qizil nur yashiriladi. `_LENS_COORD` atributi qiya ko‘z o‘qlariga mos, shuning uchun effekt bosh burilishi bilan birga aylanadi. Kamerasiz ikkala ko‘zni yopishni sinash tugmasi bor. Qo‘shimcha ensa geometriyasi kiritilmagan.
+
 Spider-Man AR filtri endi foydalanuvchi Meshy 6 Lite bilan yaratgan Crimson Web Guardian modelidan foydalanadi. Meshy yaratgan asl yuz shakli va tekstura saqlangan; qo‘shimcha ensa qoplamasi olib tashlangan. `spiderman-meshy.glb` ichida ko‘z linzalari alohida `_LENS_WEIGHT` vertex atributi bilan belgilangan. Qosh chimirish + ko‘z qisish oq linzalarni asta qizartiradi, yuz bo‘shashganda oq rangga qaytaradi. Oddiy pirpirashning o‘zi effektni yoqmaydi. Bu kayfiyat tahlili emas. Kamerasiz “Qizil ko‘zlarni sinash” tugmasi bor. Effekt GLB ichiga pishirilmagan, brauzerdagi shader orqali ishlaydi. Meshy CC BY 4.0 manbasi `dist/assets/3d/meshy-attribution.txt` ichida. Asl Meshy GLB faylidan qayta tayyorlash: `python scripts/prepare-meshy-mask.py` (kirish fayli workspace’dagi `meshy-models/spiderman-meshy.glb`).
 
 ## GitHub Pages
