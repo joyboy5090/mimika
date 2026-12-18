@@ -9,3 +9,9 @@ and expression-driven runtime red-eye shading. No rear shell has been added.
 The runtime effect is not baked into the downloaded GLB file.
 Spider-Man character imagery comes from the reference supplied for this project;
 this attribution does not grant rights in third-party characters or trademarks.
+
+Captain America Helmet
+Created by quvondiq5090 using Meshy 6 Lite, 18 December 2026.
+Generated asset license shown by Meshy: CC BY 4.0
+Adaptation for Mimika: normalized head coordinates, original geometry and textures.
+Captain America reference supplied for this project; character rights remain with their owners.

@@ -703,6 +703,7 @@ export const translations = {
     "en": "A true 3D helmet covers the sides, ears and back of your head. It follows your head rotation."
   }
 };
+translations['Meshy 3D Captain America dubulg‘asi. Bosh burilishiga ergashadi; ko‘z va og‘iz qismlari ochiq.']={ru:'3D-шлем Капитана Америки из Meshy. Следует поворотам головы; области глаз и рта открыты.',en:'Meshy 3D Captain America helmet. Follows head rotation; the eye and mouth areas are open.'};
 export const languages=['uz','ru','en'];
 let language='uz';
 try { const saved=localStorage.getItem('mimika-language'); if(languages.includes(saved))language=saved; } catch {}

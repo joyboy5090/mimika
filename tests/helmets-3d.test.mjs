@@ -35,6 +35,19 @@ function parseGLB(bytes){
   const accessor=index=>{const a=doc.accessors[index],v=doc.bufferViews[a.bufferView],size={SCALAR:1,VEC2:2,VEC3:3}[a.type],data=[];for(let i=0;i<a.count;i++){const row=[];for(let j=0;j<size;j++){const off=(v.byteOffset||0)+(a.byteOffset||0)+(i*size+j)*4;row.push(a.componentType===5126?bin.readFloatLE(off):bin.readUInt32LE(off));}data.push(size===1?row[0]:row);}return data;};
   return {doc,bin,accessor};
 }
+test('Captain America production GLB is fitted to tracking coordinates with embedded textures',async()=>{
+  const {doc,bin}=parseGLB(await readFile(new URL('../dist/assets/3d/captain-america-meshy.glb',import.meta.url)));
+  const {has3DModel,modelUrl}=await import('../dist/helmets-3d.mjs');
+  assert.equal(has3DModel('captain'),true);
+  assert.ok(modelUrl('captain').endsWith('/assets/3d/captain-america-meshy.glb'));
+  assert.equal(doc.meshes.length,1);assert.equal(doc.nodes.length,1);
+  const position=doc.accessors[doc.meshes[0].primitives[0].attributes.POSITION];
+  assert.ok(Math.abs(position.max[1]-position.min[1]-2.86)<1e-5);
+  assert.ok(position.max[2]>.9&&position.min[2]<-1);
+  assert.equal(doc.images.length,3);
+  for(const image of doc.images){const view=doc.bufferViews[image.bufferView];assert.ok(view.byteLength>0);assert.ok((view.byteOffset||0)+view.byteLength<=bin.length);}
+  assert.deepEqual(doc.extras.poseAnchor,[0,-.20,.99]);
+});
 for(const id of ['spiderman','ironman'])test(id+' GLB contains a closed 3D skull, embedded texture and sealed lenses',async()=>{
   const bytes=await readFile(new URL('../dist/assets/3d/'+id+'-helmet.glb',import.meta.url));assert.ok(bytes.length<3_000_000);
   const {doc,bin,accessor}=parseGLB(bytes);assert.equal(doc.buffers[0].byteLength,bin.length);assert.equal(doc.extras.closedHead,true);

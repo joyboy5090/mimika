@@ -1,10 +1,10 @@
-import {has3DModel,modelState,modelUrl,on3DReady,load3DModel,dispose3D} from './helmets-3d.mjs?v=meshy-eyes-4';
-import {isClosedMask} from './full-head-mask.mjs?v=meshy-eyes-4';
+import {has3DModel,modelState,modelUrl,on3DReady,load3DModel,dispose3D} from './helmets-3d.mjs?v=captain-3d-1';
+import {isClosedMask} from './full-head-mask.mjs?v=captain-3d-1';
 import {onSuppliedReady,preloadSuppliedArt,suppliedArt} from './supplied-art.mjs';
 import {t,getLanguage,setLanguage,bindStaticTranslations} from './i18n.mjs';
 import {neutral,extractExpression,smooth,demoExpression,EmotionLatch} from './face-core.mjs';
-import {collections,drawScene,drawThumbnail} from './characters.mjs?v=meshy-eyes-4';
-import {onComicReady,comicRegions} from './comic-art.mjs?v=meshy-eyes-4';
+import {collections,drawScene,drawThumbnail} from './characters.mjs?v=captain-3d-1';
+import {onComicReady,comicRegions} from './comic-art.mjs?v=captain-3d-1';
 const $=id=>document.getElementById(id), canvas=$('scene'), g=canvas.getContext('2d'), video=$('video');
 const selected={avatar:'spiderman',filter:'spiderman',emotion:'joy'};
 let mode='avatar',background='violet',status='demo',stream=null,detector=null,modelPromise=null,request=0,lastFrame=-1,lastDetect=0,lastTime=performance.now(),lastSeen=0,lastUi=0,trackedFrames=0,fpsStart=0,framesPerSecond=0,landmarks=null,expression=neutral(),target=neutral(),toastTimer;
@@ -122,6 +122,7 @@ onComicReady(()=>{document.querySelectorAll('[data-character]').forEach(button=>
 
 function characterDescription(character){
  if(mode==='filter'&&character.id==='spiderman')return t('Meshy 3D niqobi. Qosh chimirganda ko‘zlari qizaradi, yuz bo‘shashganda oq rangga qaytadi.');
+ if(mode==='filter'&&character.id==='captain')return t('Meshy 3D Captain America dubulg‘asi. Bosh burilishiga ergashadi; ko‘z va og‘iz qismlari ochiq.');
  if(mode==='filter'&&has3DModel(character.id))return t('Haqiqiy 3D dubulg‘a: yon, quloq va orqa qismlari yopiq. Bosh burilishiga mos aylanadi.');
  if(mode==='filter'&&(suppliedArt[character.id]||character.id==='ironman_neon'))return t(isClosedMask(character.id)?'Yopiq niqob bosh va soch qismini qoplaydi. Haqiqiy ko‘z va og‘iz ko‘rsatilmaydi.':'Niqob bosh va soch qismini qoplaydi; bosh harakatiga mos ergashadi.');
  if(mode==='filter'&&character.suit)return t('{name} niqobi yuzingizga mos joylashib, bosh va ko‘z harakatiga ergashadi.',{name:t(character.name)});
@@ -131,7 +132,7 @@ function characterDescription(character){
 function update3DControls(){
  const id=activeCharacter(),visible=mode==='filter'&&has3DModel(id);$('modelControls').hidden=!visible;if(!visible)return;
  load3DModel(id);const state=modelState(id),live=!!stream||status==='loading';
- setText('modelStatus',state==='ready'?t(id==='spiderman'?'3D model tayyor · Meshy niqobi':'3D model tayyor · bosh to‘liq o‘ralgan'):state==='unavailable'?t('3D ochilmadi · 2D niqob ishlayapti'):t('3D model yuklanmoqda…'));
+ setText('modelStatus',state==='ready'?t(id==='spiderman'||id==='captain'?'3D model tayyor · Meshy niqobi':'3D model tayyor · bosh to‘liq o‘ralgan'):state==='unavailable'?t('3D ochilmadi · 2D niqob ishlayapti'):t('3D model yuklanmoqda…'));
  $('modelControls').dataset.state=state;$('modelRotation').disabled=live;$('autoRotate3D').disabled=live;
  $('eyeEffectControls').hidden=id!=='spiderman';$('testRedEyes').disabled=live;
  $('testBlink').disabled=live;$('testBlink').setAttribute('aria-pressed',String(previewBlink));
