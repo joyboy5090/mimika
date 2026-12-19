@@ -704,6 +704,8 @@ export const translations = {
   }
 };
 translations['Meshy 3D Captain America dubulg‘asi. Bosh burilishiga ergashadi; ko‘z va og‘iz qismlari ochiq.']={ru:'3D-шлем Капитана Америки из Meshy. Следует поворотам головы; области глаз и рта открыты.',en:'Meshy 3D Captain America helmet. Follows head rotation; the eye and mouth areas are open.'};
+translations['Iron Man 3D old niqobi. Orqasi ochiq, ko‘z va og‘iz yopiq. Bosh harakatiga ergashadi.']={ru:'Передняя 3D-маска Железного человека. Открытая сзади, глаза и рот закрыты. Следует движениям головы.',en:'Iron Man 3D faceplate. Open rear with sealed eyes and mouth. Follows your head movement.'};
+translations['3D model tayyor · orqasi ochiq old niqob']={ru:'3D-модель готова · передняя маска с открытой задней частью',en:'3D model ready · open-rear faceplate'};
 export const languages=['uz','ru','en'];
 let language='uz';
 try { const saved=localStorage.getItem('mimika-language'); if(languages.includes(saved))language=saved; } catch {}

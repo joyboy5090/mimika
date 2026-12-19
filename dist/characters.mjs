@@ -1,9 +1,9 @@
-import {draw3DHelmet,has3DModel} from './helmets-3d.mjs?v=captain-fit-2';
+import {draw3DHelmet,has3DModel} from './helmets-3d.mjs?v=iron-front-1';
 import {drawSuppliedAvatar,drawSuppliedThumbnail,drawSuppliedPreview} from './supplied-art.mjs';
 import {clamp,coverGeometry} from './face-core.mjs';
-import {heroes,heroById,drawHeroMask,drawHeroBadge} from './superheroes.mjs?v=captain-fit-2';
-import {drawFittedMask} from './mask-mesh.mjs?v=captain-fit-2';
-import {drawComicAvatar,drawComicThumbnail} from './comic-art.mjs?v=captain-fit-2';
+import {heroes,heroById,drawHeroMask,drawHeroBadge} from './superheroes.mjs?v=iron-front-1';
+import {drawFittedMask} from './mask-mesh.mjs?v=iron-front-1';
+import {drawComicAvatar,drawComicThumbnail} from './comic-art.mjs?v=iron-front-1';
 export const collections={
   avatar:[{id:'fox',name:'Tulki',color:'#e7a273',description:'Qiziquvchan do‘st: tabassum, ko‘z qisish va bosh harakatingizni takrorlaydi.'},{id:'cat',name:'Mushuk',color:'#c8b2ee',description:'Mayin quloqlar, sho‘x tabassum. Mimikangiz bilan jonlanadi.'},{id:'robot',name:'Robot',color:'#a5d5d6',description:'Raqamli do‘stingiz ham kuladi, hayron qoladi va ko‘z qisadi.'},{id:'cloud',name:'Bulut',color:'#e9e0f7',description:'Yengil va yumshoq. Yuz ifodalaringizni takrorlaydigan kichik bulut.'}],
   filter:[{id:'cat',name:'Mushukcha',color:'#d8b1c9',description:'Yuzingizga mos quloqlar, burun va mo‘ylovlar. Boshingiz bilan birga harakatlanadi.'},{id:'glasses',name:'Yulduz ko‘zoynak',color:'#dec183',description:'Ko‘zlaringizga yopishadigan yulduzli ko‘zoynak. Tabassum bilan yaltiraydi.'},{id:'crown',name:'Gulchambar',color:'#b6ce92',description:'Peshonangiz ustida bahor. Bosh burilishiga mos gullar.'},{id:'alien',name:'Kosmik mehmon',color:'#a8d6b8',description:'Antenna, yaltiragan yonoqlar va kichik kosmik do‘st kayfiyati.'}],

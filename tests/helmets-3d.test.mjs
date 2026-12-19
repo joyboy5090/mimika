@@ -79,6 +79,25 @@ for(const id of ['spiderman','ironman'])test(id+' GLB contains a closed 3D skull
   assert.ok(doc.meshes.some(m=>/Rear/.test(m.name)),'back of head must have authored geometry details');
 });
 
+test('production Iron Man faceplate physically removes rear and ear geometry and keeps opaque lenses',async()=>{
+ const {doc,accessor}=parseGLB(await readFile(new URL('../dist/assets/3d/ironman-front-mask.glb',import.meta.url)));
+ const {modelUrl}=await import('../dist/helmets-3d.mjs');
+ assert.ok(modelUrl('ironman').endsWith('/ironman-front-mask.glb'));
+ assert.equal(doc.extras.frontOnly,true);assert.equal(doc.extras.closedHead,false);
+ assert.equal(doc.meshes.length,5);
+ assert.equal(doc.meshes.filter(m=>m.name.includes('opaque lens')).length,2);
+ assert.ok(!doc.meshes.some(m=>/Rear|ear guard|Side armor|Watertight/.test(m.name)));
+ for(const mesh of doc.meshes)for(const primitive of mesh.primitives){
+  const positions=accessor(primitive.attributes.POSITION),uvs=accessor(primitive.attributes.TEXCOORD_0),normals=accessor(primitive.attributes.NORMAL),indices=accessor(primitive.indices);
+  assert.ok(positions.every(p=>p.every(Number.isFinite)&&p[2]>=doc.extras.cutPlaneZ-1e-6));
+  assert.equal(positions.length,uvs.length);assert.equal(positions.length,normals.length);
+  assert.ok(normals.every(n=>Math.abs(Math.hypot(...n)-1)<1e-5));
+  assert.ok(indices.every(i=>i>=0&&i<positions.length));
+  assert.equal(doc.materials[primitive.material].alphaMode,'OPAQUE');
+ }
+ assert.ok(doc.images.every(image=>Number.isInteger(image.bufferView)));
+});
+
 test('Meshy production mask keeps original geometry and lens-only weights without a rear shell',async()=>{
  const bytes=await readFile(new URL('../dist/assets/3d/spiderman-meshy.glb',import.meta.url));
  const {doc,accessor}=parseGLB(bytes);assert.equal(doc.extras.closedHead,false);assert.equal(doc.extras.reactiveLenses,true);
