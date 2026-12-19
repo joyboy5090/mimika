@@ -48,13 +48,17 @@ function parseGLB(bytes){
   return {doc,bin,accessor};
 }
 test('Captain America production GLB is fitted to tracking coordinates with embedded textures',async()=>{
-  const {doc,bin}=parseGLB(await readFile(new URL('../dist/assets/3d/captain-america-meshy.glb',import.meta.url)));
+  const {doc,bin,accessor}=parseGLB(await readFile(new URL('../dist/assets/3d/captain-america-meshy.glb',import.meta.url)));
   const {has3DModel,modelUrl}=await import('../dist/helmets-3d.mjs');
   assert.equal(has3DModel('captain'),true);
-  assert.ok(modelUrl('captain').endsWith('/assets/3d/captain-america-meshy.glb'));
+  assert.equal(new URL(modelUrl('captain')).pathname.endsWith('/assets/3d/captain-america-meshy.glb'),true);
   assert.equal(doc.meshes.length,1);assert.equal(doc.nodes.length,1);
   const position=doc.accessors[doc.meshes[0].primitives[0].attributes.POSITION];
-  assert.ok(Math.abs(position.max[1]-position.min[1]-2.86)<1e-5);
+  assert.equal(doc.extras.chinStrapRemoved,true);
+  assert.ok(Math.abs(position.min[1]-doc.extras.mouthClearanceY)<1e-5);
+  assert.ok(Math.abs(position.max[1]-1.43)<1e-5);
+  const vertices=accessor(doc.meshes[0].primitives[0].attributes.POSITION);
+  assert.ok(vertices.every(p=>p[1]>=-.680001),'no strap or other geometry remains in front of the lower face');
   assert.ok(position.max[2]>.9&&position.min[2]<-1);
   assert.equal(doc.images.length,3);
   for(const image of doc.images){const view=doc.bufferViews[image.bufferView];assert.ok(view.byteLength>0);assert.ok((view.byteOffset||0)+view.byteLength<=bin.length);}

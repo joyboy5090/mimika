@@ -14,6 +14,7 @@ Captain America Helmet
 Created by quvondiq5090 using Meshy 6 Lite, 18 December 2026.
 Generated asset license shown by Meshy: CC BY 4.0
 Adaptation for Mimika: normalized head coordinates, original geometry and textures.
+The generated lower chin strap was removed to keep the wearer's mouth visible.
 Captain America reference supplied for this project; character rights remain with their owners.
 
 Batman Face Mask 3D
