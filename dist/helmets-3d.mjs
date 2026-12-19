@@ -1,7 +1,7 @@
 import {headRotationBasis,trackedHelmetFit} from './head-pose.mjs?v=captain-fit-2';
 import {eyeRedness,smoothEyeRedness} from './reactive-eyes.mjs';
 
-export const modelFiles={spiderman:'spiderman-meshy.glb',ironman:'ironman-front-mask.glb',captain:'captain-america-meshy.glb'};
+export const modelFiles={spiderman:'spiderman-meshy.glb',ironman:'ironman-front-mask.glb',captain:'captain-america-meshy.glb',batman:'batman-front-mask.glb'};
 export const has3DModel=id=>Object.hasOwn(modelFiles,id);
 export const modelUrl=id=>has3DModel(id)?new URL('./assets/3d/'+modelFiles[id]+(id==='spiderman'?'?v=glowing-eyes-3':''),import.meta.url).href:null;
 const models=new Map(),listeners=new Set();let bootPromise,THREE,Loader,renderer,scene,camera,active,headOccluder,renderFailure=false;

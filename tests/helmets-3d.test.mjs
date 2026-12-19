@@ -98,6 +98,28 @@ test('production Iron Man faceplate physically removes rear and ear geometry and
  assert.ok(doc.images.every(image=>Number.isInteger(image.bufferView)));
 });
 
+test('Batman Meshy faceplate keeps both ears and genuine eye openings with no rear enclosure',async()=>{
+ const {doc,accessor}=parseGLB(await readFile(new URL('../dist/assets/3d/batman-front-mask.glb',import.meta.url)));
+ const {modelUrl}=await import('../dist/helmets-3d.mjs');
+ assert.ok(modelUrl('batman').endsWith('/batman-front-mask.glb'));
+ assert.equal(doc.extras.frontOnly,true);assert.equal(doc.extras.closedHead,false);
+ assert.equal(doc.images.length,3);
+ const primitive=doc.meshes[0].primitives[0],p=accessor(primitive.attributes.POSITION),idx=accessor(primitive.indices);
+ assert.ok(p.every(v=>v.every(Number.isFinite)&&v[2]+.25*v[1]+.0215>=-1e-6));
+ for(const sign of [-1,1])assert.ok(p.some(v=>v[0]*sign>.4&&v[1]>1.8),'both pointed ears survive the rear cut');
+ for(const x of [-.45,.45]){
+  const y=-.2;let hits=0;
+  for(let i=0;i<idx.length;i+=3){
+   const [a,b,c]=idx.slice(i,i+3).map(j=>p[j]);
+   const den=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(den)<1e-10)continue;
+   const u=((b[1]-c[1])*(x-c[0])+(c[0]-b[0])*(y-c[1]))/den;
+   const v=((c[1]-a[1])*(x-c[0])+(a[0]-c[0])*(y-c[1]))/den;
+   if(u>=0&&v>=0&&u+v<=1)hits++;
+  }
+  assert.equal(hits,0,'no front or rear triangles cover either eye opening');
+ }
+});
+
 test('Meshy production mask keeps original geometry and lens-only weights without a rear shell',async()=>{
  const bytes=await readFile(new URL('../dist/assets/3d/spiderman-meshy.glb',import.meta.url));
  const {doc,accessor}=parseGLB(bytes);assert.equal(doc.extras.closedHead,false);assert.equal(doc.extras.reactiveLenses,true);

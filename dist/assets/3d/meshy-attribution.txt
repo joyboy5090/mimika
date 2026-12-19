@@ -15,3 +15,8 @@ Created by quvondiq5090 using Meshy 6 Lite, 18 December 2026.
 Generated asset license shown by Meshy: CC BY 4.0
 Adaptation for Mimika: normalized head coordinates, original geometry and textures.
 Captain America reference supplied for this project; character rights remain with their owners.
+
+Batman Face Mask 3D
+Created by quvondiq5090 using Meshy, 19 December 2026. CC BY 4.0.
+Adaptations: rear geometry removed and head coordinates fitted for Mimika.
+Batman reference supplied for this project; character rights remain with their owners.
